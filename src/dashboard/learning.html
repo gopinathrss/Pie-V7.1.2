@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" class="preload">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PIE — Learning</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles/index.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+      <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              class="topbar-menu-trigger"
+              aria-label="Open menu"
+              id="menu-toggle"
+              type="button"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M2 4 H14 M2 8 H14 M2 12 H14" />
+              </svg>
+            </button>
+            <h1 class="topbar-page-title">Learning</h1>
+          </div>
+          <div class="topbar-actions">
+            <span id="page-health-dot"></span>
+            <button class="btn btn-ghost btn-sm" id="refresh-btn" type="button">Refresh</button>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="card" id="accuracy-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">PIE track record</h2>
+                <p class="card-subtitle">How recommendations perform after 30-day evaluation</p>
+              </div>
+            </div>
+            <div id="accuracy-root" style="padding: 0 var(--space-5) var(--space-5)">
+              <div class="text-tertiary" style="font-size: var(--text-sm)">Loading…</div>
+            </div>
+          </section>
+
+          <section class="card" id="confidence-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Confidence breakdown</h2>
+                <p class="card-subtitle">Data quality and macro adjustments</p>
+              </div>
+            </div>
+            <div id="confidence-root" style="padding: 0 var(--space-5) var(--space-5)">
+              <div class="text-tertiary" style="font-size: var(--text-sm)">Loading…</div>
+            </div>
+          </section>
+
+          <section class="card" id="insights-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Learning insights</h2>
+                <p class="card-subtitle">What PIE learned from evaluated recommendations</p>
+              </div>
+            </div>
+            <div id="insights-root" style="padding: 0 var(--space-5) var(--space-5)">
+              <div class="text-tertiary" style="font-size: var(--text-sm)">Loading…</div>
+            </div>
+          </section>
+
+          <section class="card" id="strategy-performance-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Strategy performance tracker</h2>
+                <p class="card-subtitle">Wisdom strategy weights adjust as PIE evaluates recommendations</p>
+              </div>
+            </div>
+            <div id="strategy-performance-root" style="padding: 0 var(--space-5) var(--space-5)">
+              <div class="text-tertiary" style="font-size: var(--text-sm)">Loading…</div>
+            </div>
+          </section>
+
+          <section class="card" id="fund-track-record-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Fund track record</h2>
+                <p class="card-subtitle">Recommended funds and outcome-weighted scores</p>
+              </div>
+            </div>
+            <div id="fund-track-record-root" style="padding: 0 var(--space-5) var(--space-5)">
+              <div class="text-tertiary" style="font-size: var(--text-sm)">Loading…</div>
+            </div>
+          </section>
+
+          <section class="card" id="timeline-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Self-improvement timeline</h2>
+                <p class="card-subtitle">How PIE learns from its own recommendations</p>
+              </div>
+            </div>
+            <div id="timeline-root" style="padding: 0 var(--space-5) var(--space-5)">
+              <div class="text-tertiary" style="font-size: var(--text-sm)">Loading…</div>
+            </div>
+          </section>
+
+          <section class="card" id="outcomes-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Pending evaluations</h2>
+                <p class="card-subtitle">Recommendations waiting for the 30-day window</p>
+              </div>
+            </div>
+            <div id="outcomes-root" style="padding: 0 var(--space-5) var(--space-5)">
+              <div class="text-tertiary" style="font-size: var(--text-sm)">Loading…</div>
+            </div>
+          </section>
+
+          <section class="card" id="ai-dependency-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">AI dependency status</h2>
+                <p class="card-subtitle">What works without an AI key vs what is enhanced</p>
+              </div>
+            </div>
+            <div id="ai-dependency-root" style="padding: 0 var(--space-5) var(--space-5)"></div>
+          </section>
+
+          <section class="card" id="feedback-card" hidden>
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Feedback on past recommendations</h2>
+                <p class="card-subtitle">After you mark plan actions done</p>
+              </div>
+            </div>
+            <div id="feedback-root" style="padding: 0 var(--space-5) var(--space-5)"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="/scripts/intelligenceUi.js"></script>
+    <script src="/scripts/sidebar.js"></script>
+    <script src="/scripts/shell.js"></script>
+    <script src="/scripts/pageHealth.js"></script>
+    <script src="/scripts/learning.js"></script>
+  </body>
+</html>

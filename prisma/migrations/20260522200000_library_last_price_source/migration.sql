@@ -1,0 +1,1 @@
+ALTER TABLE "InstrumentLibrary" ADD COLUMN IF NOT EXISTS "lastPriceSource" TEXT NOT NULL DEFAULT 'SEEDED';

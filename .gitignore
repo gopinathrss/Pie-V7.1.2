@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.next/
+.env
+*.log
+.node-portable/
+tests/reports/*.html
+backups/ 
+seed-data/ 
+test-results/
+playwright-report/
+
+# Secret keyfile (normally %APPDATA%/artha/secret.key — guard if ever placed in repo)
+secret.key
+*.secret.key
+
+tools/customer_*.* 
+tools/*.txt 
+tools/*.json 
+tools/*.py
+tools/*.txt
+tools/*.json

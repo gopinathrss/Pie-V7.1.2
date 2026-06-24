@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en" class="preload">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PIE — Wealth Command Center</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles/index.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+      <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              class="topbar-menu-trigger"
+              aria-label="Open menu"
+              id="menu-toggle"
+              type="button"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M2 4 H14 M2 8 H14 M2 12 H14" />
+              </svg>
+            </button>
+            <h1 class="topbar-page-title">Wealth Command Center</h1>
+          </div>
+          <div class="topbar-actions">
+            <span id="page-health-dot"></span>
+            <button class="btn btn-ghost btn-sm" id="refresh-btn" type="button">Refresh</button>
+          </div>
+        </header>
+
+        <div class="content wealth-command">
+          <nav class="wealth-tabs" aria-label="Deployment sections">
+            <button type="button" class="wealth-tab wealth-tab--active" data-wealth-tab="command" id="tab-command">
+              Wealth Command Center
+            </button>
+            <button type="button" class="wealth-tab" data-wealth-tab="rebalancer" id="tab-rebalancer">
+              Rebalancer
+            </button>
+          </nav>
+
+          <div id="wealth-panel-command">
+          <section id="money-status-section" class="wealth-money-grid" aria-label="Money status">
+            <div class="wealth-money-card wealth-money-card--loading">
+              <span class="wealth-money-card__icon" aria-hidden="true">...</span>
+              <div class="wealth-money-card__label">Loading</div>
+              <div class="wealth-money-card__amount">—</div>
+            </div>
+          </section>
+          <p id="deployment-xray-insight" class="wealth-xray-insight" hidden></p>
+
+          <section class="card" id="analysis-section">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="analysis-title">PIE wealth analysis</h2>
+                <p class="card-subtitle" id="analysis-subtitle">Analyzing your accounts, goals, and macro conditions...</p>
+              </div>
+            </div>
+            <div id="timing-banner" class="wealth-timing-banner wealth-timing-banner--loading" hidden></div>
+            <div id="analysis-loading" class="wealth-analysis-loading">
+              <span class="wealth-spinner" aria-hidden="true"></span>
+              PIE is analyzing your wealth...
+            </div>
+            <div id="recommendations-root" hidden></div>
+          </section>
+
+          <section class="card" id="india-deployment-card" tabindex="-1">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">India deployment</h2>
+                <p class="card-subtitle" id="india-subtitle">NRE, NRO, and FD options</p>
+              </div>
+            </div>
+            <div id="india-options" style="padding: 0 var(--space-5) var(--space-5)">
+              <div class="text-tertiary" style="font-size: var(--text-sm)">Loading India analysis...</div>
+            </div>
+          </section>
+
+          <section class="card" id="deployment-history-section">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Previous deployments</h2>
+                <p class="card-subtitle" id="deployment-history-subtitle">Recent wealth deployment plans</p>
+              </div>
+            </div>
+            <div id="deployment-history-list" style="padding: 0 var(--space-5) var(--space-5)">
+              <p class="text-tertiary" style="font-size: var(--text-sm)">Loading…</p>
+            </div>
+          </section>
+
+          <details class="card wealth-advanced-details" id="advanced-settings">
+            <summary class="card-header wealth-advanced-summary">
+              <h2 class="card-title">Customize parameters</h2>
+              <span class="text-tertiary" style="font-size: var(--text-sm)">Advanced</span>
+            </summary>
+            <div style="padding: 0 var(--space-5) var(--space-5)">
+              <form id="deployment-form" class="goals-form" autocomplete="off">
+                <div class="form-row">
+                  <label for="available-czk">Total savings surplus (Kč)</label>
+                  <input type="number" id="available-czk" name="availableCzk" min="0" step="1000" />
+                </div>
+                <div class="form-row">
+                  <label for="keep-buffer">Keep liquid as safety buffer (Kč)</label>
+                  <input type="number" id="keep-buffer" name="keepBufferCzk" min="0" step="1000" />
+                  <p class="text-tertiary" id="buffer-hint" style="font-size: var(--text-xs); margin-top: 4px;"></p>
+                </div>
+                <p class="text-secondary" id="deploy-amount-hint">Deploy this much: —</p>
+                <div class="form-row">
+                  <label for="time-horizon">Time horizon</label>
+                  <select id="time-horizon" name="timeHorizon">
+                    <option value="IMMEDIATE">Deploy now</option>
+                    <option value="DCA_3M">DCA 3 months</option>
+                    <option value="DCA_6M">DCA 6 months</option>
+                    <option value="DCA_12M">DCA 12 months</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="priority-mode">Priority</label>
+                  <select id="priority-mode" name="priorityMode">
+                    <option value="BALANCED">Balanced</option>
+                    <option value="GOALS">Goals</option>
+                    <option value="DIVERSIFICATION">Diversification</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="risk-tolerance">Risk tolerance</label>
+                  <select id="risk-tolerance" name="riskTolerance">
+                    <option value="CONSERVATIVE">Conservative</option>
+                    <option value="MODERATE" selected>Moderate</option>
+                    <option value="AGGRESSIVE">Aggressive</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-ghost" id="regenerate-plan-btn">
+                  Regenerate with custom parameters
+                </button>
+              </form>
+              <div id="custom-plan-detail" class="hidden" style="margin-top: var(--space-4)"></div>
+            </div>
+          </details>
+          </div>
+
+          <div id="wealth-panel-rebalancer" hidden>
+            <section class="card" id="rebalancer-drift-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Allocation drift</h2>
+                  <p class="card-subtitle" id="rebalancer-drift-subtitle">Loading…</p>
+                </div>
+              </div>
+              <div id="rebalancer-drift-body" style="padding: 0 var(--space-5) var(--space-5)"></div>
+            </section>
+            <section class="card" id="rebalancer-tax-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Czech tax window</h2>
+                  <p class="card-subtitle" id="rebalancer-tax-subtitle">—</p>
+                </div>
+              </div>
+              <div id="rebalancer-tax-body" style="padding: 0 var(--space-5) var(--space-5)"></div>
+            </section>
+            <section class="card" id="rebalancer-consolidation-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Consolidation opportunities</h2>
+                  <p class="card-subtitle" id="rebalancer-consolidation-subtitle">—</p>
+                </div>
+              </div>
+              <div id="rebalancer-consolidation-body" style="padding: 0 var(--space-5) var(--space-5)"></div>
+            </section>
+            <section class="card" id="rebalancer-plan-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Rebalancing plan</h2>
+                  <p class="card-subtitle" id="rebalancer-plan-subtitle">—</p>
+                </div>
+              </div>
+              <div id="rebalancer-plan-body" style="padding: 0 var(--space-5) var(--space-5)"></div>
+              <div style="padding: 0 var(--space-5) var(--space-5)">
+                <button type="button" class="btn btn-primary btn-sm" id="rebalancer-execute-btn" disabled>
+                  Execute micro-sells
+                </button>
+                <a class="btn btn-ghost btn-sm" href="/this-month" style="margin-left: var(--space-2)">
+                  Regenerate monthly plan
+                </a>
+              </div>
+            </section>
+            <section class="card" id="rebalancer-history-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Past rebalancing actions</h2>
+                  <p class="card-subtitle">Recorded via Execute micro-sells (last 5)</p>
+                </div>
+              </div>
+              <div id="rebalancer-history-body" style="padding: 0 var(--space-5) var(--space-5)">
+                <p class="text-tertiary">No rebalancing actions recorded yet.</p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="/scripts/intelligenceUi.js"></script>
+    <script src="/scripts/sidebar.js"></script>
+    <script src="/scripts/shell.js"></script>
+    <script src="/scripts/pageHealth.js"></script>
+    <script src="/scripts/deployment.js"></script>
+  </body>
+</html>

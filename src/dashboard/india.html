@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en" class="preload">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PIE — India</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles/index.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+      <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              class="topbar-menu-trigger"
+              aria-label="Open menu"
+              id="menu-toggle"
+              type="button"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M2 4 H14 M2 8 H14 M2 12 H14" />
+              </svg>
+            </button>
+            <h1 class="topbar-page-title">India</h1>
+          </div>
+          <div class="topbar-actions">
+            <button
+              class="btn btn-ghost btn-sm"
+              id="refresh-btn"
+              aria-label="Refresh"
+              type="button"
+            >
+              Refresh
+            </button>
+            <button class="btn btn-primary btn-sm" id="refresh-nav-btn" type="button">
+              Refresh NAV
+            </button>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="overview-hero" id="hero">
+            <div class="hero-eyebrow">India wealth</div>
+            <div class="hero-value-row">
+              <div class="hero-value" id="hero-total">—</div>
+            </div>
+            <div class="hero-meta" id="hero-sub">—</div>
+
+            <div class="hero-stats">
+              <div class="hero-stat">
+                <div class="hero-stat-label">NRE balance</div>
+                <div class="hero-stat-value" id="stat-nre">—</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-label">NRO balance</div>
+                <div class="hero-stat-value" id="stat-nro">—</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-label">Mutual funds</div>
+                <div class="hero-stat-value" id="stat-mf">—</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-label">Fixed deposits</div>
+                <div class="hero-stat-value" id="stat-fd">—</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" style="margin-bottom: var(--space-5);">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Indian mutual funds</h2>
+                <p class="card-subtitle" id="mf-subtitle">—</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="add-mf-btn" type="button">+ Add fund</button>
+            </div>
+            <div class="table-wrap">
+              <table class="table" id="mf-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Scheme</th>
+                    <th scope="col">AMC</th>
+                    <th class="num" scope="col">Units</th>
+                    <th class="num" scope="col">NAV</th>
+                    <th class="num" scope="col">Value (INR)</th>
+                    <th class="num" scope="col">Value (CZK)</th>
+                    <th scope="col" aria-label="Actions"></th>
+                  </tr>
+                </thead>
+                <tbody id="mf-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card" style="margin-bottom: var(--space-5);">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Fixed deposits</h2>
+                <p class="card-subtitle" id="fd-subtitle">—</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="add-fd-btn" type="button">+ Add FD</button>
+            </div>
+            <div class="table-wrap">
+              <table class="table" id="fd-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Bank</th>
+                    <th scope="col">Type</th>
+                    <th class="num" scope="col">Principal</th>
+                    <th class="num" scope="col">Rate %</th>
+                    <th scope="col">Maturity</th>
+                    <th class="num" scope="col">Days left</th>
+                    <th scope="col" aria-label="Actions"></th>
+                  </tr>
+                </thead>
+                <tbody id="fd-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card" style="margin-bottom: var(--space-5);">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">India bank accounts</h2>
+                <p class="card-subtitle">NRE and NRO kept separate</p>
+              </div>
+              <a href="/deployment#india-deployment-card" class="btn btn-primary btn-sm">Deploy India money →</a>
+            </div>
+            <div id="india-accounts-split" style="padding: 0 var(--space-5) var(--space-5);"></div>
+          </section>
+
+          <section class="card" style="margin-bottom: var(--space-5);">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Best NRE FD rate</h2>
+                <p class="card-subtitle" id="best-nre-meta">—</p>
+              </div>
+            </div>
+            <div style="padding: 0 var(--space-5) var(--space-5);">
+              <div class="hero-eyebrow">Top rate</div>
+              <div class="hero-value-row">
+                <div class="hero-value" id="best-nre-rate" style="font-size: var(--text-2xl);">—</div>
+              </div>
+              <div class="hero-meta" id="best-nre-bank">—</div>
+            </div>
+          </section>
+
+          <section class="card" style="margin-bottom: var(--space-5);">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">FCNR vs NRE — which is better for you?</h2>
+                <p class="card-subtitle" id="fcnr-subtitle">Currency and rate comparison</p>
+              </div>
+            </div>
+            <div style="padding: 0 var(--space-5) var(--space-5);">
+              <div class="table-wrap">
+                <table class="table" id="fcnr-compare-table">
+                  <thead>
+                    <tr>
+                      <th scope="col"></th>
+                      <th scope="col">FCNR</th>
+                      <th scope="col">NRE</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fcnr-compare-tbody"></tbody>
+                </table>
+              </div>
+              <p id="fcnr-body" class="text-secondary" style="font-size: var(--text-sm); line-height: var(--leading-relaxed); margin-top: var(--space-3);">—</p>
+            </div>
+          </section>
+
+          <section class="card" style="margin-top: var(--space-5);">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Published NRE FD rates</h2>
+                <p class="card-subtitle">Reference rates from major banks</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table" id="rates-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Bank</th>
+                    <th scope="col">Tenor</th>
+                    <th class="num" scope="col">Rate %</th>
+                  </tr>
+                </thead>
+                <tbody id="rates-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="/scripts/sidebar.js"></script>
+    <script src="/scripts/shell.js"></script>
+    <script src="/scripts/fetchJson.js"></script>
+    <script src="/scripts/pieUi.js"></script>
+    <script src="/scripts/india.js"></script>
+  </body>
+</html>

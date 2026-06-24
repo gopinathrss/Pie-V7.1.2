@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en" class="preload">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PIE — Portfolio</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles/index.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+      <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              class="topbar-menu-trigger"
+              aria-label="Open menu"
+              id="menu-toggle"
+              type="button"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M2 4 H14 M2 8 H14 M2 12 H14" />
+              </svg>
+            </button>
+            <h1 class="topbar-page-title">Portfolio</h1>
+          </div>
+          <div class="topbar-actions">
+            <span id="page-health-dot"></span>
+            <button class="btn btn-ghost btn-sm" id="strategy-eval-btn" type="button">
+              Run strategy evaluation
+            </button>
+            <button class="btn btn-ghost btn-sm" id="refresh-nav-btn" type="button">
+              Refresh NAVs
+            </button>
+            <span class="nav-refresh-age text-secondary" id="nav-refresh-age" style="font-size: var(--text-xs)"></span>
+            <button class="btn btn-ghost btn-sm" id="refresh-btn" type="button">Refresh</button>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="overview-hero" id="hero">
+            <div class="hero-eyebrow">Czech mutual funds</div>
+            <div class="hero-value-row">
+              <div class="hero-value" id="hero-total">—</div>
+            </div>
+            <div class="hero-meta" id="hero-sub">—</div>
+            <p
+              id="hero-invested-hint"
+              class="callout callout-info"
+              style="display: none; margin-top: var(--space-3); margin-bottom: 0; font-size: var(--text-sm)"
+              role="status"
+            ></p>
+
+            <section
+              id="portfolio-diversification-widget"
+              class="portfolio-div-widget"
+              hidden
+              aria-label="Portfolio diversification"
+            ></section>
+
+            <div class="hero-stats">
+              <div class="hero-stat">
+                <div class="hero-stat-label">Active funds</div>
+                <div class="hero-stat-value" id="stat-active">—</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-label">Inactive funds</div>
+                <div class="hero-stat-value" id="stat-inactive">—</div>
+              </div>
+              <div class="hero-stat">
+                <div
+                  class="hero-stat-label"
+                  title="Sum of every SIP / lump cashflow (minus withdrawals), not the monthly SIP column. Your banking sheet has one cell per month per fund — adding months adds to this total."
+                >
+                  Lifetime contributed
+                </div>
+                <div class="hero-stat-value" id="stat-invested">—</div>
+              </div>
+              <div class="hero-stat">
+                <div
+                  class="hero-stat-label"
+                  title="Today’s Czech fund book minus lifetime contributed (from cashflows), as a % of that contributed total. Not CAGR / XIRR."
+                >
+                  Gain vs contributed
+                </div>
+                <div class="hero-stat-value" id="stat-gain">—</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" style="margin-bottom: var(--space-5);">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">All holdings</h2>
+                <p class="card-subtitle" id="holdings-subtitle">—</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table" id="holdings-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Fund</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Category</th>
+                    <th class="num" scope="col">Units</th>
+                    <th class="num" scope="col">NAV</th>
+                    <th class="num" scope="col">Value</th>
+                    <th class="num" scope="col">SIP</th>
+                    <th scope="col">Tax-free</th>
+                    <th scope="col" aria-label="Actions"></th>
+                  </tr>
+                </thead>
+                <tbody id="holdings-tbody">
+                  <tr>
+                    <td colspan="9" class="empty-state">
+                      <div class="empty-state-message">Loading…</div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <button type="button" class="fab-add-holding" id="fab-add-holding" aria-label="Add holding">+</button>
+
+    <div
+      id="holding-modal-overlay"
+      class="holding-modal-overlay"
+      style="display: none"
+      role="presentation"
+    >
+      <div class="holding-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="hm-modal-title" onclick="event.stopPropagation()">
+        <div class="holding-modal-header">
+          <h3 class="holding-modal-title" id="hm-modal-title">Add holding</h3>
+          <button type="button" class="btn btn-ghost btn-sm" id="hm-close-x" aria-label="Close">✕</button>
+        </div>
+        <form class="holding-modal-body" id="hm-form" autocomplete="off">
+          <div class="form-field">
+            <label class="form-field-label" for="hm-name">Fund name</label>
+            <input id="hm-name" class="form-field-input" type="text" required />
+          </div>
+          <div class="form-field">
+            <label class="form-field-label" for="hm-isin">ISIN</label>
+            <input id="hm-isin" class="form-field-input" type="text" />
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label class="form-field-label" for="hm-nav-source-type">NAV feed</label>
+              <select id="hm-nav-source-type" class="form-field-select">
+                <option value="">— (auto if same ISIN exists)</option>
+                <option value="ERSTE">Erste (IC / banking export)</option>
+                <option value="YAHOO">Yahoo Finance</option>
+                <option value="MANUAL">Manual NAV only</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form-field-label" for="hm-nav-source-id">Notation ID / ticker</label>
+              <input
+                id="hm-nav-source-id"
+                class="form-field-input"
+                type="text"
+                placeholder="Erste Fund ID, e.g. CZ…-216288"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+          <p class="form-field-help">
+            Automatic NAV uses Erste <strong>notation ID</strong> (spreadsheet “Fund ID”), not the ISIN alone. If you already have this fund, leave blank — PIE copies the feed from another row with the same ISIN.
+          </p>
+          <div class="form-row">
+            <div class="form-field">
+              <label class="form-field-label" for="hm-category">Category</label>
+              <select id="hm-category" class="form-field-select">
+                <option value="EQUITY">Equity</option>
+                <option value="BONDS">Bonds</option>
+                <option value="CASH">Cash / money market</option>
+                <option value="COMMODITY">Commodity</option>
+                <option value="MIXED">Mixed / multi-asset</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form-field-label" for="hm-status">Status</label>
+              <select id="hm-status" class="form-field-select">
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+                <option value="EXITED">Exited</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label class="form-field-label" for="hm-units">Units</label>
+              <input id="hm-units" class="form-field-input" type="number" step="0.0001" />
+            </div>
+            <div class="form-field">
+              <label class="form-field-label" for="hm-nav">NAV (Kč)</label>
+              <input id="hm-nav" class="form-field-input" type="number" step="0.0001" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label class="form-field-label" for="hm-monthlySip">Monthly SIP (Kč)</label>
+              <input id="hm-monthlySip" class="form-field-input" type="number" step="1" />
+            </div>
+            <div class="form-field">
+              <label class="form-field-label" for="hm-purchaseStartDate"
+                >Purchase date <span class="required" aria-hidden="true">*</span></label
+              >
+              <input id="hm-purchaseStartDate" class="form-field-input" type="date" required />
+            </div>
+          </div>
+          <p class="form-field-help">
+            Tax-free date is computed as 3 years after the purchase date (CZ funds rule).
+          </p>
+
+          <div id="hm-cf-section">
+            <hr class="holding-modal-divider" />
+            <h4 class="holding-modal-subheading">Initial cashflow</h4>
+            <p class="form-field-help">Record your purchase for performance tracking (optional but recommended).</p>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-field-label" for="hm-cf-amount">Amount invested (Kč)</label>
+                <input id="hm-cf-amount" class="form-field-input" type="number" min="0" step="1" placeholder="e.g. 5000" />
+              </div>
+              <div class="form-field">
+                <label class="form-field-label" for="hm-cf-date">Date <span class="required" aria-hidden="true">*</span></label>
+                <input id="hm-cf-date" class="form-field-input" type="date" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="form-field-label" for="hm-cf-note">Note (optional)</label>
+              <input id="hm-cf-note" class="form-field-input" type="text" placeholder="e.g. Initial SIP purchase" />
+            </div>
+          </div>
+
+          <div id="hm-cashflow-list-wrap" style="display: none">
+            <hr class="holding-modal-divider" />
+            <div id="hm-cashflow-list"></div>
+          </div>
+        </form>
+        <div class="holding-modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" id="hm-delete-btn" style="display: none">Delete…</button>
+          <div style="flex: 1"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="hm-cancel-btn">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" id="hm-save-btn">Create holding</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/scripts/intelligenceUi.js"></script>
+    <script src="/scripts/sidebar.js"></script>
+    <script src="/scripts/shell.js"></script>
+    <script src="/scripts/pageHealth.js"></script>
+    <script src="/scripts/fetchJson.js"></script>
+    <script src="/scripts/pieUi.js"></script>
+    <script src="/scripts/portfolio.js"></script>
+  </body>
+</html>

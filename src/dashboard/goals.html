@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" class="preload">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PIE — Goals</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles/index.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+      <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              class="topbar-menu-trigger"
+              aria-label="Open menu"
+              id="menu-toggle"
+              type="button"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M2 4 H14 M2 8 H14 M2 12 H14" />
+              </svg>
+            </button>
+            <h1 class="topbar-page-title">Goals</h1>
+          </div>
+          <div class="topbar-actions">
+            <span id="page-health-dot"></span>
+            <button class="btn btn-ghost btn-sm" id="refresh-btn" type="button">Refresh</button>
+            <button class="btn btn-primary btn-sm" id="add-goal-toggle-btn" type="button">
+              + Add Goal
+            </button>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="card" id="goals-summary-card">
+            <div class="empty-state">
+              <div class="empty-state-message">Loading goals…</div>
+            </div>
+          </section>
+
+          <div class="goals-scenario-toggle" id="goals-scenario-toggle" role="tablist" aria-label="Salary scenario">
+            <button type="button" class="goals-scenario-btn is-active" data-scenario="current" role="tab" aria-selected="true">
+              Current salary
+            </button>
+            <button type="button" class="goals-scenario-btn" data-scenario="eur" role="tab" aria-selected="false" id="goals-scenario-eur-btn">
+              EUR salary
+            </button>
+          </div>
+
+          <div id="goals-scenario-narrative" class="goals-scenario-narrative" hidden></div>
+
+          <div id="goals-cards-container" class="goals-cards-grid"></div>
+
+          <section class="card goals-allocation-card" id="goals-allocation-card" hidden>
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">This month&apos;s allocation</h2>
+                <p class="card-subtitle" id="goals-allocation-subtitle">—</p>
+              </div>
+            </div>
+            <div id="goals-allocation-strip" class="goals-allocation-strip"></div>
+          </section>
+
+          <section class="card" id="goals-wealth-card" hidden>
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">10-Year Wealth Projection</h2>
+                <p class="card-subtitle">Contribution FV at each goal&apos;s expected return</p>
+              </div>
+            </div>
+            <div id="goals-wealth-panel"></div>
+          </section>
+
+          <section class="card" id="goals-stress-card" hidden>
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Stress test preview</h2>
+                <p class="card-subtitle">Historical crash scenarios vs your fund drawdown profiles</p>
+              </div>
+            </div>
+            <div id="goals-stress-panel"></div>
+          </section>
+
+          <section class="card goals-add-card" id="goals-add-card" hidden>
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Add goal</h2>
+                <p class="card-subtitle">New goals appear in the monthly planner when active.</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="add-goal-cancel-btn">Cancel</button>
+            </div>
+            <form id="goals-add-form" class="goals-form" autocomplete="off"></form>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div
+      id="goal-edit-overlay"
+      class="holding-modal-overlay"
+      aria-hidden="true"
+      hidden
+    >
+      <div
+        class="holding-modal-dialog goals-edit-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="goal-edit-title"
+        onclick="event.stopPropagation()"
+      >
+        <div class="holding-modal-header">
+          <h3 class="holding-modal-title" id="goal-edit-title">Edit goal</h3>
+          <button type="button" class="btn btn-ghost btn-sm" id="goal-edit-close-btn" aria-label="Close">✕</button>
+        </div>
+        <form id="goals-edit-form" class="holding-modal-body goals-form" autocomplete="off"></form>
+        <div class="holding-modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" id="goal-edit-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" form="goals-edit-form">Save changes</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/scripts/intelligenceUi.js"></script>
+    <script src="/scripts/sidebar.js"></script>
+    <script src="/scripts/shell.js"></script>
+    <script src="/scripts/pageHealth.js"></script>
+    <script src="/scripts/goals.js"></script>
+  </body>
+</html>

@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en" class="preload">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/assets/pie-logo.svg" type="image/svg+xml" />
+    <title>PIE — Overview</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles/index.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-mark"><img src="/assets/pie-logo.svg" width="32" height="32" alt="PIE" /></div>
+          <div class="sidebar-brand-text">
+            <div class="sidebar-brand-name">PIE</div>
+            <div class="sidebar-brand-sub">Personal Investment Engine</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-section">
+          <div class="sidebar-section-label">Workspace</div>
+          <ul class="sidebar-nav">
+            <li class="sidebar-nav-item">
+              <a href="/" data-page="overview">
+                <svg
+                  class="sidebar-nav-item-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M2 7 L8 2 L14 7 V13 A1 1 0 0 1 13 14 H3 A1 1 0 0 1 2 13 Z" />
+                </svg>
+                Overview
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="/portfolio" data-page="portfolio">
+                <svg
+                  class="sidebar-nav-item-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="8" cy="8" r="6" />
+                  <path d="M8 2 V8 L13 8" />
+                </svg>
+                Portfolio
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="/accounts" data-page="accounts">
+                <svg
+                  class="sidebar-nav-item-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="2" y="4" width="12" height="9" rx="1.5" />
+                  <path d="M2 7 H14 M5 10 H7" />
+                </svg>
+                Accounts
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="/this-month" data-page="this-month">
+                <svg
+                  class="sidebar-nav-item-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="2" y="3" width="12" height="11" rx="1.5" />
+                  <path d="M2 6 H14 M5 1.5 V4.5 M11 1.5 V4.5" />
+                </svg>
+                This Month
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="/goals" data-page="goals">
+                <svg
+                  class="sidebar-nav-item-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="8" cy="8" r="5.5" />
+                  <circle cx="8" cy="8" r="2" />
+                  <path d="M8 2.5 V4 M8 12 V13.5 M2.5 8 H4 M12 8 H13.5" />
+                </svg>
+                Goals
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="/india" data-page="india">
+                <svg
+                  class="sidebar-nav-item-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M2 4 H14 M2 8 H14 M2 12 H14" />
+                </svg>
+                India
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="/tax-calendar" data-page="tax-calendar">
+                <svg
+                  class="sidebar-nav-item-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="8" cy="8" r="6" />
+                  <path d="M8 4 V8 L11 10" />
+                </svg>
+                Tax Calendar
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <nav class="sidebar-section">
+          <div class="sidebar-section-label">Intelligence</div>
+          <ul class="sidebar-nav">
+            <li class="sidebar-nav-item">
+              <a href="/intelligence" data-page="intelligence">
+                <svg
+                  class="sidebar-nav-item-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="8" cy="8" r="2.5" />
+                  <path
+                    d="M8 1 V3 M8 13 V15 M1 8 H3 M13 8 H15 M3.2 3.2 L4.6 4.6 M11.4 11.4 L12.8 12.8 M3.2 12.8 L4.6 11.4 M11.4 4.6 L12.8 3.2"
+                  />
+                </svg>
+                Smart Insights
+                <span class="sidebar-nav-badge" id="sidebar-insights-badge" hidden aria-label="Critical insights"></span>
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="/intelligence#ask-pie" data-page="intelligence-ask">
+                <svg
+                  class="sidebar-nav-item-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 12 H13 A4 4 0 0 0 9 8 A4 4 0 0 0 5 4 H3 Z" />
+                </svg>
+                Ask PIE
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="/library" data-page="library">
+                <svg
+                  class="sidebar-nav-item-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 2 H10 A3 3 0 0 1 13 5 V14 H6 A3 3 0 0 1 3 11 Z M6 14 A3 3 0 0 0 3 11" />
+                </svg>
+                Library
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="/backtest" data-page="backtest">
+                <svg
+                  class="sidebar-nav-item-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 14 V3 M3 11 L7 7 L10 10 L13 5 M13 5 H10 M13 5 V8" />
+                </svg>
+                Backtest Lab
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="/patterns" data-page="patterns">
+                <svg
+                  class="sidebar-nav-item-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 2 H10 A3 3 0 0 1 13 5 V14 H6 A3 3 0 0 1 3 11 Z M6 14 A3 3 0 0 0 3 11" />
+                </svg>
+                Patterns
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="/reports" data-page="reports">
+                <svg
+                  class="sidebar-nav-item-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="2" width="10" height="12" rx="1.5" />
+                  <path d="M5 5 H11 M5 8 H11 M5 11 H8" />
+                </svg>
+                Reports
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="/alerts" data-page="alerts">
+                <svg
+                  class="sidebar-nav-item-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 12 H13 L12 7 A4 4 0 0 0 4 7 Z M6.5 12.5 A1.5 1.5 0 0 0 9.5 12.5" />
+                </svg>
+                Alerts
+              </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <a href="/help" data-page="help">
+                <svg
+                  class="sidebar-nav-item-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 3 H11 A2 2 0 0 1 13 5 V11 A2 2 0 0 1 11 13 H5 A2 2 0 0 1 3 11 V5 A2 2 0 0 1 5 3 Z" />
+                  <path d="M6 6 H10 M6 9 H10 M8 12 V12.01" />
+                </svg>
+                Help
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+          <a href="/settings" data-page="settings">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="8" cy="8" r="2" />
+              <path
+                d="M8 1 V3 M8 13 V15 M1 8 H3 M13 8 H15 M2.5 2.5 L4 4 M12 12 L13.5 13.5 M2.5 13.5 L4 12 M12 4 L13.5 2.5"
+              />
+            </svg>
+            Settings
+          </a>
+          <div class="sidebar-trust">
+            Trust score:
+            <span
+              id="trust-score"
+              style="font-weight: var(--weight-semibold); color: var(--color-text-secondary);"
+              >—</span
+            >
+          </div>
+        </div>
+      </aside>
+
+      <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="topbar-menu-trigger" aria-label="Open menu" id="menu-toggle" type="button">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M2 4 H14 M2 8 H14 M2 12 H14" />
+              </svg>
+            </button>
+            <h1 class="topbar-page-title">Overview</h1>
+          </div>
+          <div class="topbar-actions">
+            <span id="page-health-dot"></span>
+            <button
+              class="btn btn-ghost btn-sm"
+              id="refresh-btn"
+              aria-label="Refresh"
+              type="button"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M14 8 A6 6 0 1 1 12.5 4 M14 4 V8 H10" />
+              </svg>
+              Refresh
+            </button>
+            <a href="/this-month" class="btn btn-primary btn-sm">
+              This month
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M3 8 H13 M9 4 L13 8 L9 12" />
+              </svg>
+            </a>
+          </div>
+        </header>
+
+        <div class="content">
+          <div
+            id="overview-error"
+            class="card"
+            style="display: none; margin-bottom: var(--space-4); border-color: var(--color-negative-border, #b91c1c)"
+            role="alert"
+          ></div>
+          <div id="overview-insights-slot"></div>
+
+          <section class="overview-hero" id="overview-hero">
+            <div class="hero-eyebrow">Net worth</div>
+            <div class="hero-value-row">
+              <div class="hero-value" id="hero-networth">—</div>
+              <span class="badge badge-positive" id="hero-mom">—</span>
+              <select
+                id="hero-display-ccy"
+                class="hero-display-ccy"
+                aria-label="Net worth display currency"
+                title="Show total net worth in another currency (FX from settings; refresh rates under Finances or scheduler)."
+              >
+                <option value="CZK">CZK</option>
+                <option value="EUR">EUR</option>
+                <option value="USD">USD</option>
+                <option value="INR">INR</option>
+              </select>
+            </div>
+            <div class="hero-meta" id="hero-eur">—</div>
+            <div id="fx-strip-slot"></div>
+
+            <div class="hero-stats">
+              <div class="hero-stat">
+                <div class="hero-stat-label">Czech funds</div>
+                <div class="hero-stat-value" id="stat-czech-funds">—</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-label">CZ savings</div>
+                <div class="hero-stat-value" id="stat-cz-savings">—</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-label">India NRE / NRO</div>
+                <div class="hero-stat-value" id="stat-india-nre">—</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-label">India MF</div>
+                <div class="hero-stat-value" id="stat-india-mf">—</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-label">
+                  IRR (money-weighted)
+                  <span
+                    id="stat-xirr-info"
+                    style="cursor: help; margin-left: 4px; opacity: 0.75; font-size: 0.85em"
+                    title=""
+                    aria-label="IRR methodology"
+                    >ⓘ</span>
+                </div>
+                <div class="hero-stat-value" id="stat-xirr" style="min-height: 1.25em">—</div>
+              </div>
+            </div>
+          </section>
+
+          <div id="overview-xray-banner" hidden></div>
+
+          <div id="overview-goals-slot"></div>
+
+          <div class="overview-row-2col">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Allocation</h2>
+                  <div class="alloc-view-toggle" id="alloc-view-toggle" role="group" aria-label="Allocation view">
+                    <button type="button" class="alloc-view-btn alloc-view-btn--active" data-view="czech">
+                      Czech funds only
+                    </button>
+                    <button type="button" class="alloc-view-btn" data-view="full">Full net worth</button>
+                  </div>
+                  <p class="card-subtitle" id="alloc-target-subtitle">vs. target — / — / —</p>
+                  <p
+                    class="card-subtitle"
+                    style="margin-top: 0.25rem; font-size: 0.75rem; opacity: 0.85"
+                    title="Allocation % calculated against full book (Czech funds + India accounts + India funds)."
+                  >
+                    Allocation % uses the full book (Czech funds, India accounts, India funds).
+                  </p>
+                </div>
+                <span class="badge badge-warning" id="alloc-drift-status">—</span>
+              </div>
+              <div class="alloc-bar" id="alloc-bar-current">
+                <div class="alloc-bar-segment alloc-bar-equity" style="width: 0%"></div>
+                <div class="alloc-bar-segment alloc-bar-bonds" style="width: 0%"></div>
+                <div class="alloc-bar-segment alloc-bar-cash" style="width: 0%"></div>
+              </div>
+              <div class="alloc-legend">
+                <span
+                  ><span class="alloc-legend-dot alloc-bar-equity"></span
+                  ><span id="alloc-equity-pct">—</span> equity</span
+                >
+                <span
+                  ><span class="alloc-legend-dot alloc-bar-bonds"></span
+                  ><span id="alloc-bonds-pct">—</span> bonds</span
+                >
+                <span
+                  ><span class="alloc-legend-dot alloc-bar-cash"></span
+                  ><span id="alloc-cash-pct">—</span> cash</span
+                >
+              </div>
+              <hr class="divider" />
+              <div class="alloc-drift-rows" id="alloc-drift-rows"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">This month</h2>
+                  <p class="card-subtitle" id="this-month-subtitle">—</p>
+                </div>
+                <a href="/this-month" class="btn btn-ghost btn-sm">View</a>
+              </div>
+              <div id="this-month-summary"></div>
+            </section>
+          </div>
+
+          <div class="overview-row-2to1">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Holdings</h2>
+                  <p class="card-subtitle" id="holdings-compact-summary">—</p>
+                </div>
+                <a href="/portfolio" class="btn btn-ghost btn-sm">View portfolio →</a>
+              </div>
+              <p class="text-secondary" style="font-size: var(--text-sm); padding: 0 var(--space-5) var(--space-5); margin: 0;">
+                Full holdings, fund intelligence, and strategies live on the Portfolio page.
+              </p>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Tax calendar</h2>
+                  <p class="card-subtitle">Next 90 days</p>
+                </div>
+                <a href="/tax-calendar" class="btn btn-ghost btn-sm">View</a>
+              </div>
+              <div id="tax-calendar-list" class="tax-calendar-list"></div>
+            </section>
+          </div>
+
+          <section class="card" id="overview-alerts-card" style="display: none">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Alerts</h2>
+                <p class="card-subtitle">High / critical (last 5)</p>
+              </div>
+              <a href="/alerts" class="btn btn-ghost btn-sm">All alerts</a>
+            </div>
+            <div id="overview-alerts-list" class="tax-calendar-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">System health</h2>
+                <p class="card-subtitle" id="health-compact-line">—</p>
+              </div>
+              <a href="/settings#health" class="btn btn-ghost btn-sm">Details →</a>
+            </div>
+            <div id="strategy-summary-slot" class="strategy-summary-slot"></div>
+            <div id="overview-confidence-slot"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="/scripts/intelligenceUi.js"></script>
+    <script src="/scripts/shell.js"></script>
+    <script src="/scripts/pageHealth.js"></script>
+    <script src="/scripts/welcomeEntry.js"></script>
+    <script src="/scripts/overview.js"></script>
+  </body>
+</html>

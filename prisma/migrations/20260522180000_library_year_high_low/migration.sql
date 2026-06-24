@@ -1,0 +1,4 @@
+ALTER TABLE "InstrumentLibrary" ADD COLUMN IF NOT EXISTS "yearHigh" DECIMAL(14,4);
+ALTER TABLE "InstrumentLibrary" ADD COLUMN IF NOT EXISTS "yearLow" DECIMAL(14,4);
+ALTER TABLE "InstrumentLibrary" ADD COLUMN IF NOT EXISTS "yearHighDate" TIMESTAMP(3);
+ALTER TABLE "InstrumentLibrary" ADD COLUMN IF NOT EXISTS "yearLowDate" TIMESTAMP(3);

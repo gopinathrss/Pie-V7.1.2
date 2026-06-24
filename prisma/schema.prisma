@@ -1,0 +1,1214 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountRole {
+  INVESTABLE
+  EMERGENCY_FUND
+  LONG_TERM_RESERVE
+  SLEEPING
+  GEO_STRATEGIC
+  LOCKED
+}
+
+model Holding {
+  id                String      @id @default(cuid())
+  isin              String
+  name              String
+  type              String      @default("MUTUAL_FUND")
+  category          String // EQUITY | BONDS | CASH | COMMODITY | MIXED
+  units             Decimal     @default(0) @db.Decimal(20, 8)
+  nav               Decimal     @default(0) @db.Decimal(14, 4)
+  currency          String      @default("CZK")
+  currentValueCzk   Decimal     @default(0) @db.Decimal(14, 2)
+  monthlySipCzk     Decimal     @default(0) @db.Decimal(14, 2)
+  status            String      @default("ACTIVE") // ACTIVE | INACTIVE | EXITED
+  purchaseStartDate DateTime
+  taxFreeDate       DateTime
+  country           String      @default("CZ")
+  institution       String?
+  interestRatePct   Decimal?    @db.Decimal(7, 4)
+  maturityDate      DateTime?
+  notes             String?
+  navSourceType     String? // ERSTE | YAHOO | AMFI | MANUAL
+  navSourceId       String? // Erste notation ID or Yahoo ticker
+  navLastFetchedAt  DateTime?
+  holdReason        String? // TACTICAL_HOLD | AT_TARGET | TAX_WINDOW_NEAR etc.
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  cashflows         Cashflow[]
+  strategy          FundStrategy?
+}
+
+model Cashflow {
+  id          String   @id @default(cuid())
+  holdingId   String
+  holding     Holding  @relation(fields: [holdingId], references: [id], onDelete: Cascade)
+  date        DateTime
+  amountCzk   Decimal  @db.Decimal(14, 2)
+  type        String   @default("SIP") // SIP | LUMP_SUM | WITHDRAWAL | DIVIDEND
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model Account {
+  id              String   @id @default(cuid())
+  type            String // SAVINGS | PENSION | NRE | NRO | FIXED_DEPOSIT
+  name            String
+  institution     String?
+  balanceLocal           Decimal  @default(0) @db.Decimal(14, 2)
+  currency               String   @default("CZK")
+  /** Shape B: set only for CZK accounts (= balanceLocal). Always null for non-CZK (derive CZK via accountToCzk). */
+  balanceCzkSnapshot     Decimal? @db.Decimal(14, 2)
+  interestRatePct Decimal? @db.Decimal(7, 4)
+  maturityDate    DateTime?
+  country         String   @default("CZ")
+  isActive        Boolean  @default(true)
+  notes           String?
+  /// Capital efficiency: how this account is treated in allocation / sleeping-money analysis.
+  accountRole            AccountRole @default(INVESTABLE)
+  /// Tiered annual rates, e.g. [{ "upTo": 400000, "ratePct": 3 }, { "above": 400000, "ratePct": 0.01 }]. Null = unknown (0% nominal in calculator).
+  interestTiers          Json?
+  /// Optional per-account emergency reserve target in local currency.
+  emergencyFundTarget    Decimal?    @db.Decimal(18, 2)
+  fxTrendNote            String?
+  capitalEfficiencyNote  String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+/// Macro indicators (CPI, rates). Optional — code falls back when rows missing.
+model MacroData {
+  id             String   @id @default(cuid())
+  key            String   @unique
+  valueDecimal   Decimal? @db.Decimal(10, 4)
+  updatedAt      DateTime @updatedAt
+}
+
+model Instrument {
+  id                String    @id @default(cuid())
+  isin              String    @unique
+  name              String
+  ticker            String?
+  type              String // ETF | MUTUAL_FUND | BOND | CASH_FUND
+  category          String
+  terPct            Decimal?  @db.Decimal(7, 4)
+  currency          String    @default("EUR")
+  availableInGeorge Boolean   @default(false)
+  lastPrice         Decimal?  @db.Decimal(14, 4)
+  lastPriceDate     DateTime?
+  return1yr         Decimal?  @db.Decimal(10, 6)
+  return3yr         Decimal?  @db.Decimal(10, 6)
+  return5yr         Decimal?  @db.Decimal(10, 6)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model PriceHistory {
+  id        String   @id @default(cuid())
+  isin      String
+  date      DateTime
+  price     Decimal  @db.Decimal(14, 4)
+  currency  String
+  source    String
+  createdAt DateTime @default(now())
+  @@unique([isin, date])
+}
+
+model Snapshot {
+  id              String   @id @default(cuid())
+  date            DateTime @unique
+  netWorthCzk     Decimal  @db.Decimal(14, 2)
+  netWorthEur     Decimal  @db.Decimal(14, 2)
+  investedCzk     Decimal  @db.Decimal(14, 2)
+  gainCzk         Decimal  @db.Decimal(14, 2)
+  gainPct         Decimal  @db.Decimal(7, 4)
+  xirr            Decimal? @db.Decimal(10, 6)
+  xirrIsEstimate  Boolean  @default(true)
+  equityPct       Decimal  @default(0) @db.Decimal(7, 4)
+  bondsPct        Decimal  @default(0) @db.Decimal(7, 4)
+  cashPct         Decimal  @default(0) @db.Decimal(7, 4)
+  healthScore     Int      @default(0)
+  confidenceScore Int      @default(0)
+  createdAt       DateTime @default(now())
+}
+
+model AlertLog {
+  id              String    @id @default(cuid())
+  alertKey        String
+  firstFiredAt    DateTime  @default(now())
+  lastFiredAt     DateTime  @default(now())
+  fireCount       Int       @default(1)
+  status          String    @default("ACTIVE") // ACTIVE | RESOLVED | DISMISSED
+  resolvedAt      DateTime?
+  dismissedAt     DateTime?
+  triggerType     String
+  title           String
+  message         String
+  urgency         String    @default("MEDIUM") // CRITICAL|HIGH|MEDIUM|INFO
+  dataSnapshot    Json?
+  wasSent         Boolean   @default(false)
+  sentViaEmail    Boolean   @default(false)
+  sentViaTelegram Boolean   @default(false)
+  firedAt         DateTime  @default(now())
+  sentAt          DateTime?
+
+  @@index([alertKey, status])
+}
+
+model MonthlyLetter {
+  id                String    @id @default(cuid())
+  monthYear         String    @unique
+  generatedAt       DateTime
+  contentHtml       String
+  contentText       String
+  portfolioSnapshot Json
+  aiConfidenceScore Int       @default(0)
+  wasSent           Boolean   @default(false)
+  sentAt            DateTime?
+}
+
+model Settings {
+  id                   String    @id @default(cuid())
+  // Allocation targets
+  targetEquityPct      Decimal   @default(65) @db.Decimal(7, 4)
+  targetBondsPct       Decimal   @default(25) @db.Decimal(7, 4)
+  targetCashPct        Decimal   @default(10) @db.Decimal(7, 4)
+  // Goals
+  targetWealthCzk      Decimal?  @db.Decimal(14, 2)
+  targetDate           DateTime?
+  riskProfile          String?
+  // Delivery
+  alertEmail           String?
+  telegramChatId       String?
+  smtpHost             String    @default("smtp.gmail.com")
+  smtpPort             Int       @default(587)
+  smtpUser             String?
+  smtpPass             String?
+  telegramBotToken     String?
+  // AI
+  openaiApiKey         String?
+  aiProvider           String    @default("openai")
+  // Features
+  monthlyLetterEnabled Boolean @default(true)
+  confidenceEnabled    Boolean @default(true)
+  alertsEnabled        Boolean @default(true)
+  // Timezone
+  timezone             String  @default("Europe/Prague")
+  // Onboarding: false until user finishes wizard (banner persists while false)
+  onboardingComplete   Boolean @default(false)
+  /** When false (default), planner emits HOLD instead of reduced BUY within 90d of tax-free anniversary. */
+  taxFreeWindowAllowsBuy Boolean @default(false)
+  /** TTL pruning (F11.1): `CronExecution` rows older than this are deleted by weekly job. */
+  cronExecutionRetentionDays     Int @default(90)
+  /** `SystemHealth` rows older than this are pruned. */
+  systemHealthRetentionDays      Int @default(60)
+  /** Terminal email preview rows (not PENDING) older than this are pruned. */
+  emailPreviewRetentionDays      Int @default(30)
+  /** Dismissed `AlertLog` rows with `dismissedAt` older than this are purged (F11.2). */
+  alertLogDismissedRetentionDays Int @default(90)
+  autoIngestEmails     Boolean @default(false)
+  imapHost             String?
+  imapPort             Int?    @default(993)
+  imapUser             String?
+  imapPassword         String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+/// V5.2: canonical app preferences (targets, toggles, theme). Legacy `Settings` remains for one release; merge at read time.
+model AppSettings {
+  id        String @id
+  themeMode String @default("AUTO") // AUTO | LIGHT | DARK
+  /** Hero / overview display unit */
+  displayCurrency String @default("CZK") // CZK | EUR | USD | INR
+  /** e.g. ai.anthropic — must match enabled IntegrationProvider */
+  defaultAiProviderKey String?
+  riskProfile          String  @default("MODERATE") // CONSERVATIVE | MODERATE | AGGRESSIVE
+  alertsEnabled          Boolean @default(true)
+  monthlyLetterEnabled   Boolean @default(true)
+  /** Daily Telegram digest hour (Europe/Prague), 0–23. */
+  telegramDigestHour     Int     @default(8)
+  /** Daily Telegram digest minute (Europe/Prague), 0–59. */
+  telegramDigestMinute   Int     @default(0)
+  /** Send Telegram when a monthly plan is generated. */
+  telegramPlanNotify     Boolean @default(true)
+  /** Auto-generate allocation plan on salary day + 1. */
+  salaryAutoPlanEnabled  Boolean @default(true)
+  confidenceEnabled      Boolean @default(true)
+  taxFreeWindowAllowsBuy Boolean @default(false)
+  aiDebugLogging         Boolean @default(false)
+  targetEquityPct          Decimal @default(65) @db.Decimal(7, 4)
+  targetBondsPct           Decimal @default(25) @db.Decimal(7, 4)
+  targetCashPct            Decimal @default(10) @db.Decimal(7, 4)
+  /** Suppress REBALANCE_DRIFT sell rows below this CZK amount (trivial sells). */
+  minSellThresholdCzk      Decimal @default(1000) @db.Decimal(10, 2)
+  targetWealthCzk          Decimal? @db.Decimal(14, 2)
+  targetDate               DateTime?
+  cronExecutionRetentionDays     Int @default(90)
+  systemHealthRetentionDays      Int @default(60)
+  emailPreviewRetentionDays      Int @default(30)
+  alertLogDismissedRetentionDays Int @default(90)
+  onboardingComplete   Boolean @default(false)
+  timezone             String  @default("Europe/Prague")
+  /** UI accent color (CSS color or named token: BLUE | GREEN | PURPLE | AMBER | ROSE). */
+  accentColor          String  @default("BLUE")
+  /** Custom expense/category labels for This Month and Finances (JSON array of strings). */
+  customCategories     Json    @default("[]")
+  autoIngestEmails     Boolean @default(false)
+  /** When true, browser must sign in (password on this row). Editable in Settings. */
+  dashboardAuthEnabled               Boolean @default(false)
+  /** Bcrypt of bootstrap phrase for /login first-time setup; optional if PIE_AUTH_BOOTSTRAP_KEY is set in .env. */
+  dashboardBootstrapKeyHash          String?
+  /** Bcrypt hash when dashboard login is on (never returned by API). */
+  dashboardPasswordHash              String?
+  dashboardPasswordResetTokenSha256  String?
+  dashboardPasswordResetExpires      DateTime?
+  /** Smart insights dismissed in UI (persists across restarts). */
+  dismissedInsightIds                String[] @default([])
+  /** Smart insights marked acted in UI (persists across restarts). */
+  actedInsightIds                    String[] @default([])
+  /** PIE V7 learning loop: per-wisdom-strategy performance weights (JSON object). */
+  strategyWeights                    Json     @default("{}")
+  /** Smart Rebalancer execution log (JSON array). */
+  rebalancerHistory                  Json     @default("[]")
+  /** Library price refresh health snapshot (BUILD H). */
+  priceRefreshStatus                 Json?
+  /** Last persisted event-driven smart insights (JSON: version, insights[], meta). */
+  smartInsightsEnginePayload     Json?
+  smartInsightsEngineGeneratedAt DateTime?
+  /** Illustrative annual % for idle cash in cost-of-inaction (This Month). */
+  inactionIdleRatePct    Float @default(3.0)
+  /** Illustrative annual % for deployed counterfactual in cost-of-inaction. */
+  inactionMarketRatePct  Float @default(10.0)
+  /** Reference months of expenses for emergency fund heuristics (UI / future use). */
+  emergencyFundMonths    Int   @default(6)
+  /** Illustrative retirement corpus target (CZK). 0 = not set (Ask PIE / property heuristics skip fake floor). */
+  retirementCorpusTargetCzk Float @default(0)
+  /** When monthly SIP cannot be inferred from holdings or income lines, AI uses this fraction of net income (decimal 0–1). */
+  investableIncomeFractionFallback Float @default(0.30)
+  /** India deployment: illustrative expected annual return % for Nifty 50 option (not a forecast). */
+  indiaNiftyExpectedReturnPct Float @default(13.0)
+  /** India deployment: illustrative expected annual return % if repatriating to CZK/EUR (not a forecast). */
+  indiaRepatriateExpectedReturnPct Float @default(8.0)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model IntegrationProvider {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  category  String
+  label     String
+  config    Json     @default("{}")
+  secrets   Json     @default("{}")
+  enabled   Boolean  @default(false)
+  isDefault Boolean  @default(false)
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category, enabled])
+}
+
+model IntegrationStatus {
+  id          String   @id @default(cuid())
+  providerKey String
+  status      String
+  source      String
+  message     String?
+  metadata    Json?
+  latencyMs   Int?
+  testedAt    DateTime @default(now())
+
+  @@index([providerKey, testedAt])
+}
+
+model EmailIngestionPreview {
+  id                  String    @id @default(cuid())
+  receivedAt          DateTime  @default(now())
+  fromAddress         String
+  subject             String
+  parsedType          String // ERSTE_SIP_CONFIRM | CAS_PDF | UNKNOWN
+  parsedAmount        Decimal?  @db.Decimal(14, 2)
+  parsedFundIsin      String?
+  parsedFundName      String?
+  parsedDate          DateTime?
+  rawBody             String?   @db.Text
+  confidence          Decimal   @db.Decimal(5, 2)
+  status              String    @default("PENDING") // PENDING | APPROVED | REJECTED | AUTO_INGESTED
+  linkedExecutionId   String?
+  reviewedAt          DateTime?
+  reviewerNote        String?
+  messageIdHeader     String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([status, receivedAt])
+}
+
+model InstrumentLibrary {
+  id                String    @id @default(cuid())
+  isin              String    @unique
+  name              String
+  ticker            String?
+  type              String // ETF | MUTUAL_FUND | BOND | CASH_FUND
+  category          String // EQUITY | BONDS | CASH | COMMODITY | MIXED
+  subcategory       String?
+  terPct            Decimal?  @db.Decimal(7, 4)
+  currency          String    @default("EUR")
+  domicile          String?
+  fundSizeM         Decimal?  @db.Decimal(14, 4)
+  trackingError     Decimal?  @db.Decimal(10, 6)
+  benchmark         String?
+  availableInGeorge  Boolean @default(false)
+  /** USER_CONFIRMED = operator verified fund in George UI; UNVERIFIED = never confirmed. */
+  georgeVerifiedBy   String?
+  availableInDegiro  Boolean @default(false)
+  availableInIBKR    Boolean @default(false)
+  availableInHDFC    Boolean @default(false)
+  availableInZerodha Boolean @default(false)
+  lastPrice         Decimal?  @db.Decimal(14, 4)
+  lastPriceDate     DateTime?
+  lastPriceSource   String    @default("SEEDED")
+  yearHigh          Decimal?  @db.Decimal(14, 4)
+  yearLow           Decimal?  @db.Decimal(14, 4)
+  yearHighDate      DateTime?
+  yearLowDate       DateTime?
+  return1yr         Decimal?  @db.Decimal(10, 6)
+  return3yr         Decimal?  @db.Decimal(10, 6)
+  return5yr         Decimal?  @db.Decimal(10, 6)
+  return10yr        Decimal?  @db.Decimal(10, 6)
+  return1yrSource   String    @default("SEEDED")
+  return1yrAsof     DateTime?
+  return3yrSource   String    @default("SEEDED")
+  returnsComputedAt DateTime?
+  score             Decimal?  @db.Decimal(10, 6)
+  scoreUpdatedAt    DateTime?
+  scoreProvisional  Boolean   @default(false)
+  /** EWMA of recommendation outcome scores (0-100). */
+  outcomeScore      Float?
+  outcomeCount      Int       @default(0)
+  outcomeUpdatedAt  DateTime?
+  lastRefreshAttempt DateTime?
+  lastRefreshSuccess DateTime?
+  lastRefreshStatus  String?
+  consecutiveFailures Int      @default(0)
+  /** When fund size was last refreshed from Yahoo quoteSummary (BUILD 5). */
+  lastMetadataRefresh DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model AIMemory {
+  id                String   @id @default(cuid())
+  sessionDate       DateTime @default(now())
+  questionAsked     String
+  questionType      String
+  portfolioSnapshot Json
+  aiResponse        String
+  keyNumbers        Json?
+  recommendations   Json?
+  confidenceScore   Int      @default(0)
+  userFeedback      String?
+  wasActioned       Boolean  @default(false)
+  outcome           String?
+  createdAt         DateTime @default(now())
+}
+
+model IndiaIntelligence {
+  id              String    @id @default(cuid())
+  dataType        String
+  bankName        String?
+  tenor           String?
+  value           Decimal   @db.Decimal(14, 4)
+  previousValue   Decimal?  @db.Decimal(14, 4)
+  changeDirection String?
+  notes           String?
+  validFrom       DateTime  @default(now())
+  validUntil      DateTime?
+  source          String
+  createdAt       DateTime  @default(now())
+}
+
+model RecommendationOutcome {
+  id                   String         @id @default(cuid())
+  planId               String
+  plan                 AllocationPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  rowKey               String
+  rowType              String
+  isin                 String?
+  fundName             String
+  recommendedAmountCzk Decimal        @db.Decimal(14, 2)
+  recommendedAt        DateTime
+  status               String         @default("PENDING")
+  evaluatedAt30d       DateTime?
+  evaluatedAt90d       DateTime?
+  wasExecuted          Boolean?
+  executedAmountCzk    Decimal?       @db.Decimal(14, 2)
+  valueAt30dCzk        Decimal?       @db.Decimal(14, 2)
+  valueAt90dCzk        Decimal?       @db.Decimal(14, 2)
+  gainPctAt30d         Decimal?       @db.Decimal(8, 4)
+  gainPctAt90d         Decimal?       @db.Decimal(8, 4)
+  outcomeScore         Int?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  @@index([planId])
+  @@index([status])
+}
+
+// ——— ARTHA V4 — personal CFO (Session A foundation) ———
+
+model UserProfile {
+  id                       String   @id @default("default")
+  fullName                 String
+  dateOfBirth              DateTime
+  homeCurrency             String   @default("CZK")
+  taxResidency             String   @default("CZ")
+  riskProfile              String   @default("MODERATE")
+  monthlyNetIncomeCzk      Decimal  @db.Decimal(14, 2)
+  salaryDayOfMonth         Int      @default(15)
+  sipDayOfMonth            Int      @default(14)
+  emergencyFundTarget      Decimal  @db.Decimal(14, 2)
+  retirementAge            Int      @default(50)
+  retirementMonthlyExpense Decimal @db.Decimal(14, 2)
+  notes                    String?
+  updatedAt                DateTime @updatedAt
+}
+
+model IncomeEvent {
+  id          String   @id @default(cuid())
+  date        DateTime
+  source      String
+  amountLocal Decimal  @db.Decimal(14, 2)
+  currency    String
+  amountCzk   Decimal  @db.Decimal(14, 2)
+  recurring   Boolean  @default(false)
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model ExpenseCommitment {
+  id            String    @id @default(cuid())
+  category      String
+  description   String
+  amountCzk     Decimal   @db.Decimal(14, 2)
+  frequency     String
+  dueDayOfMonth Int?
+  startDate     DateTime
+  endDate       DateTime?
+  active        Boolean   @default(true)
+  notes         String?
+  createdAt     DateTime  @default(now())
+}
+
+model UpcomingEvent {
+  id          String   @id @default(cuid())
+  eventDate   DateTime
+  title       String
+  category    String
+  budgetCzk   Decimal  @db.Decimal(14, 2)
+  reservedCzk Decimal  @default(0) @db.Decimal(14, 2)
+  status      String   @default("UPCOMING")
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model AllocationPlan {
+  id                     String                  @id @default(cuid())
+  monthYear              String
+  generatedAt            DateTime                @default(now())
+  totalAvailableCzk      Decimal                 @db.Decimal(14, 2)
+  fixedExpensesCzk       Decimal                 @db.Decimal(14, 2)
+  reservedEventsCzk      Decimal                 @db.Decimal(14, 2)
+  investableCzk          Decimal                 @db.Decimal(14, 2)
+  emergencyTopupCzk      Decimal                 @default(0) @db.Decimal(14, 2)
+  allocations            Json
+  continuity             Json?
+  status                 String                  @default("PROPOSED")
+  userOverride           Json?
+  executedAt             DateTime?
+  planSource             String? // MANUAL|AUTO_CRON
+  macroPulseId           String?
+  macroPulse             MacroPulse?             @relation(fields: [macroPulseId], references: [id], onDelete: SetNull)
+  macroSummary           String?                 @db.Text
+  overallRationale       String?                 @db.Text
+  overallConfidence      Int?
+  confidenceReason       String?                 @db.Text
+  planWarnings           String[]
+  trustScore             Int?
+  createdAt              DateTime                @default(now())
+  recommendationOutcomes RecommendationOutcome[]
+  rows                   AllocationPlanRow[]
+  @@index([monthYear, status])
+  @@index([macroPulseId])
+}
+
+enum PlanRowKind {
+  BUY
+  SELL
+  HOLD
+  RESERVE
+  NOTE
+}
+
+model AllocationPlanRow {
+  id                String         @id @default(cuid())
+  planId            String
+  plan              AllocationPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  type              PlanRowKind
+  orderIndex        Int
+  amountCzk         Decimal        @db.Decimal(18, 2)
+  reason            String         @db.Text
+  isin              String?
+  destination       String?
+  source            String?
+  sellSubtype       String?
+  taxImpactCzk      Decimal?       @db.Decimal(18, 2)
+  currentValueCzk   Decimal?       @db.Decimal(18, 2)
+  holdReason        String?
+  daysToAction      Int?
+  executionStatus   String         @default("PENDING")
+  executedAt        DateTime?
+  executedAmountCzk Decimal?       @db.Decimal(18, 2)
+  executionNote     String?
+  skippedReason     String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@unique([planId, orderIndex])
+  @@index([planId, orderIndex])
+  @@index([type])
+  @@index([isin])
+}
+
+model SipExecution {
+  id                   String    @id @default(cuid())
+  planId               String?
+  planRowKey           String?
+  scheduledDate        DateTime
+  executedDate         DateTime?
+  isin                 String
+  fundName             String
+  /** BUY | SELL | RESERVE — execution tracking for typed allocation rows */
+  side                 String    @default("BUY")
+  amountCzk            Decimal   @db.Decimal(14, 2)
+  amountLocal          Decimal?  @db.Decimal(14, 2)
+  currency             String
+  navAtExecution       Decimal?  @db.Decimal(14, 4)
+  unitsAcquired        Decimal?  @db.Decimal(20, 8)
+  status               String
+  confirmationMethod   String?
+  notes                String?
+  createdAt            DateTime  @default(now())
+}
+
+/// Stores CZK per 1 unit of `quote` currency (EUR, USD, INR)
+model FXRate {
+  id        String   @id @default(cuid())
+  base      String
+  quote     String
+  rate      Decimal  @db.Decimal(14, 6)
+  source    String
+  stale     Boolean  @default(false)
+  fetchedAt DateTime @default(now())
+  @@index([base, quote, fetchedAt])
+}
+
+model NavHistory {
+  id       String   @id @default(cuid())
+  isin     String
+  date     DateTime
+  nav      Decimal  @db.Decimal(14, 4)
+  currency String
+  source   String
+  @@unique([isin, date])
+  @@index([isin])
+}
+
+/// Tier 2: long NAV history at Option Z resolution (daily last 3y + monthly older).
+model HistoricalNavSummary {
+  id         String   @id @default(cuid())
+  isin       String
+  date       DateTime
+  nav        Decimal  @db.Decimal(14, 6)
+  resolution String // DAILY | MONTHLY
+  source     String // ERSTE | YAHOO | AMFI
+  importedAt DateTime @default(now())
+
+  @@unique([isin, date])
+  @@index([isin, date])
+  @@index([resolution])
+}
+
+model HistoricalNavStats {
+  isin           String    @id
+  asOfDate       DateTime
+  cagr1y         Decimal?  @db.Decimal(7, 4)
+  cagr3y         Decimal?  @db.Decimal(7, 4)
+  cagr5y         Decimal?  @db.Decimal(7, 4)
+  cagr10y        Decimal?  @db.Decimal(7, 4)
+  maxDrawdown1y  Decimal?  @db.Decimal(7, 4)
+  maxDrawdown3y  Decimal?  @db.Decimal(7, 4)
+  maxDrawdown5y  Decimal?  @db.Decimal(7, 4)
+  maxDrawdownAll Decimal?  @db.Decimal(7, 4)
+  volatility1y   Decimal?  @db.Decimal(7, 4)
+  sharpe3y       Decimal?  @db.Decimal(6, 4)
+  recoveryMonths Int?
+  dataPointCount Int
+  oldestDate     DateTime?
+  computedAt     DateTime  @default(now())
+}
+
+/// Tier 3: compact lesson tied to historical stats + patterns (injected into plan BUY reasons).
+model BacktestLesson {
+  id              String   @id @default(cuid())
+  isin            String
+  fundName        String
+  extractedAt     DateTime @default(now())
+  asOfDate        DateTime
+  cagr5y          Decimal? @db.Decimal(7, 4)
+  maxDrawdown5y   Decimal? @db.Decimal(7, 4)
+  recoveryMonths  Int?
+  sharpe3y        Decimal? @db.Decimal(6, 4)
+  narrative       String   @db.Text
+  linkedPlanId    String?
+  linkedRowKey    String?
+  patternIds      String[]
+
+  @@index([isin, extractedAt])
+  @@index([linkedPlanId])
+}
+
+model HistoricalReturn {
+  id          String    @id @default(cuid())
+  isin        String
+  asOfDate    DateTime
+  return1m    Decimal?  @db.Decimal(10, 6)
+  return3m    Decimal?  @db.Decimal(10, 6)
+  return6m    Decimal?  @db.Decimal(10, 6)
+  return1y    Decimal?  @db.Decimal(10, 6)
+  return3y    Decimal?  @db.Decimal(10, 6)
+  return5y    Decimal?  @db.Decimal(10, 6)
+  return10y   Decimal?  @db.Decimal(10, 6)
+  volatility  Decimal?  @db.Decimal(10, 6)
+  sharpe      Decimal?  @db.Decimal(10, 6)
+  maxDrawdown Decimal?  @db.Decimal(10, 6)
+  refreshedAt DateTime  @default(now())
+  @@unique([isin, asOfDate])
+}
+
+model SystemHealth {
+  id             String    @id @default(cuid())
+  checkName      String
+  status         String
+  message        String?
+  metadata       Json?
+  lastSuccessful DateTime?
+  checkedAt      DateTime  @default(now())
+  @@index([checkName, checkedAt])
+}
+
+model CronExecution {
+  id               String    @id @default(cuid())
+  jobName          String
+  scheduledFor     DateTime
+  startedAt        DateTime
+  completedAt      DateTime?
+  status           String // RUNNING | SUCCESS | FAILED
+  durationMs       Int?
+  itemsProcessed   Int?
+  errors           Json?
+  metadata         Json?
+
+  @@index([jobName, scheduledFor])
+}
+
+model AdvisorJournal {
+  id          String    @id @default(cuid())
+  date        DateTime  @default(now())
+  category    String
+  content     String
+  relatedIsin String?
+  impactCzk   Decimal?  @db.Decimal(14, 2)
+  metadata    Json?
+}
+
+/// India lane: user-entered mutual fund line (NAV from AMFI `NavHistory` by `isin` when set)
+model IndiaMutualFund {
+  id            String    @id @default(cuid())
+  schemeName    String
+  amfiCode      String
+  isin          String?
+  amc           String?
+  category      String
+  units         Decimal   @db.Decimal(20, 8)
+  avgNavInr     Decimal?  @db.Decimal(14, 4)
+  currentNavInr Decimal?  @db.Decimal(14, 4)
+  lastNavUpdate DateTime?
+  purchaseDate  DateTime
+  folioNumber   String?
+  sipActive     Boolean   @default(false)
+  sipAmountInr  Decimal?  @db.Decimal(14, 2)
+  notes         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+/// India lane: fixed deposits for ladder + table
+model IndiaFixedDeposit {
+  id              String   @id @default(cuid())
+  bank            String
+  accountType     String
+  principalInr    Decimal  @db.Decimal(14, 2)
+  interestRatePct Decimal  @db.Decimal(7, 4)
+  startDate       DateTime
+  maturityDate    DateTime
+  interestType    String   @default("CUMULATIVE")
+  tdsApplicable   Boolean  @default(false)
+  autoRenew         Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+/// Deterministic backtest run (cached up to 24h in API layer).
+model BacktestRun {
+  id               String    @id @default(cuid())
+  strategyName     String
+  startDate        DateTime
+  endDate          DateTime
+  initialValueCzk  Decimal   @db.Decimal(14, 2)
+  finalValueCzk    Decimal?  @db.Decimal(14, 2)
+  cagrPct          Decimal?  @db.Decimal(7, 4)
+  maxDrawdownPct   Decimal?  @db.Decimal(7, 4)
+  sharpeRatio      Decimal?  @db.Decimal(6, 4)
+  configJson       Json
+  resultJson       Json?
+  status           String    @default("PENDING") // PENDING | COMPLETE | FAILED
+  errorMessage     String?
+  startedAt        DateTime  @default(now())
+  completedAt    DateTime?
+
+  @@index([strategyName, startDate])
+}
+
+model GeneratedReport {
+  id           String   @id @default(cuid())
+  type         String
+  periodLabel  String
+  monthYear    String?
+  dataSnapshot Json
+  token        String   @unique
+  audience     String   @default("INTERNAL") // INTERNAL | CLIENT
+  title        String?
+  htmlContent  String?  @db.Text
+  createdAt    DateTime @default(now())
+}
+
+enum StrategyStatus {
+  PROPOSED
+  APPROVED
+  MONITORING
+  PAUSED
+  COMPLETED
+  REJECTED
+  SUPERSEDED
+}
+
+enum StrategyConfidence {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum SignalType {
+  TAX_WINDOW_REACHED
+  ALLOCATION_DRIFT
+  PROFIT_CAP_PCT
+  PROFIT_CAP_CZK
+  PROFIT_CAP_APPROACH
+  DRAWDOWN_RISK
+  DRAWDOWN_WARNING
+  REVIEW_DATE
+  STRATEGY_COMPLETE
+}
+
+enum SignalStrength {
+  STRONG_SELL
+  SOFT_SELL
+  REVIEW
+  HOLD
+  WARNING
+}
+
+model FundStrategy {
+  id            String             @id @default(cuid())
+  holdingId     String             @unique
+  holding       Holding            @relation(fields: [holdingId], references: [id], onDelete: Cascade)
+
+  // Status
+  status        StrategyStatus     @default(PROPOSED)
+  confidence    StrategyConfidence
+  proposedAt    DateTime           @default(now())
+  approvedAt    DateTime?
+  rejectedAt    DateTime?
+  completedAt   DateTime?
+
+  // Position sizing (D1)
+  allocationPct      Decimal  @db.Decimal(5, 2)
+  allocationSleve    String
+  absoluteCapCzk     Decimal  @db.Decimal(18, 2)
+  monthlySipCzk      Decimal  @db.Decimal(18, 2)
+  monthsToTarget     Int
+  reviewDate         DateTime
+
+  // Profit cap (D2 — both, trigger whichever first)
+  profitCapPct           Decimal  @db.Decimal(6, 2)
+  profitCapCzk           Decimal  @db.Decimal(18, 2)
+  profitCapAdjustedAt    DateTime?
+  profitCapAdjustedFrom  Decimal? @db.Decimal(18, 2)
+
+  // Drawdown guardrail
+  drawdownGuardrailPct   Decimal  @db.Decimal(5, 2)
+  drawdownHistoricalMax  Decimal? @db.Decimal(5, 2)
+
+  // Exit plan
+  taxFreeDate            DateTime?
+  preferTaxFreeExit      Boolean  @default(true)
+
+  // Reasoning
+  proposalReasoning      String   @db.Text
+  keyMetrics             Json
+
+  // Approval
+  approvedBy             String?  @default("user")
+  approvalNote           String?
+
+  signals                StrategySignal[]
+
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([holdingId])
+  @@index([status])
+}
+
+model StrategySignal {
+  id            String         @id @default(cuid())
+  strategyId    String
+  strategy      FundStrategy   @relation(fields: [strategyId], references: [id], onDelete: Cascade)
+  holdingId     String
+
+  signalType    SignalType
+  strength      SignalStrength
+  firedAt       DateTime       @default(now())
+
+  // Signal metrics at time of firing
+  currentValueCzk    Decimal?  @db.Decimal(18, 2)
+  costBasisCzk       Decimal?  @db.Decimal(18, 2)
+  gainPct            Decimal?  @db.Decimal(6, 2)
+  drawdownPct        Decimal?  @db.Decimal(6, 2)
+  allocationPct      Decimal?  @db.Decimal(5, 2)
+
+  // Decision reasoning
+  reasoning          String    @db.Text
+  crossCheckResults  Json
+
+  // User action
+  acknowledgedAt     DateTime?
+  userAction         String?
+  userNote           String?
+
+  createdAt          DateTime  @default(now())
+
+  @@index([strategyId])
+  @@index([holdingId])
+  @@index([signalType])
+  @@index([firedAt])
+}
+
+/// Daily macro snapshot for recommendation context (PIE V7 Macro Pulse Engine).
+model MacroPulse {
+  id               String   @id @default(cuid())
+  fetchedAt        DateTime @default(now())
+
+  sp500Level       Float?
+  sp500Change1d    Float?
+  sp500Trend30d    String?
+  stoxx50Level     Float?
+  stoxx50Change1d  Float?
+  sensexLevel      Float?
+  sensexChange1d   Float?
+
+  cnbRate          Float?
+  fedRate          Float?
+  ecbRate          Float?
+
+  czechCpi         Float?
+  czechCpiStale    Boolean  @default(false)
+  usCpi            Float?
+  usCpiStale       Boolean  @default(false)
+  indiaCpi         Float?
+  indiaCpiStale    Boolean  @default(true)
+
+  czkEurTrend      String?
+  eurInrTrend      String?
+  czkEurToday      Float?
+  eurInrToday      Float?
+
+  geopoliticalRisk String?
+  riskKeywords     String[]
+
+  fetchSuccess     Boolean  @default(true)
+  fetchErrors      String[]
+  dataQuality      Int      @default(100)
+
+  allocationPlans  AllocationPlan[]
+
+  @@index([fetchedAt])
+}
+
+/// Per-fund intelligence profile (PIE V7 Fund Intelligence Cards).
+model FundIntelligenceCard {
+  id                     String    @id @default(cuid())
+  isin                   String    @unique
+  fundName               String
+
+  assetClass             String?
+  geographyPrimary       String?
+  geographyBreakdown     Json?
+  sectorBreakdown        Json?
+  currencyExposure       String?
+  topHoldings            Json?
+
+  cagr1yr                Float?
+  cagr3yr                Float?
+  cagr5yr                Float?
+  maxDrawdownPct         Float?
+  drawdownRecoveryDays   Int?
+  sharpeRatio            Float?
+  terPct                 Float?
+  fundSizeM              Float?
+
+  volatility30d          Float?
+  volatility90d          Float?
+  volatility1yr          Float?
+  beta                   Float?
+  metricsComputedAt      DateTime?
+  concentrationRisk      String?
+
+  correlationWithPortfolio Float?
+  overlapRisk            String?
+  overlapDetails         String?
+
+  correlationMap         Json?
+  diversificationScore   Int?
+  concentrationDetail    String?   @db.Text
+
+  aiSummary              String?   @db.Text
+  aiSummaryGeneratedAt   DateTime?
+
+  dataSource             String[]
+  dataQuality            Int       @default(100)
+  lastRefreshedAt        DateTime  @default(now())
+  createdAt              DateTime  @default(now())
+}
+
+/// PIE V7 — user life-situation context (job transition, INR bridge, tax windows).
+model SituationProfile {
+  id                     String    @id @default(cuid())
+  jobSearchActive        Boolean   @default(false)
+  jobSearchMarkets       String[]
+  expectedCurrencyShift  String?
+  /** Expected job-transition liquidity horizon (months). Null = use app default (12) in copy only. */
+  expectedJobTransitionMonths Int?
+  transitionRiskMonths   Int       @default(3)
+  liquidityReserveNeeded Float?
+  inrMonitorEnabled      Boolean   @default(true)
+  inrAlertThresholdPct   Float     @default(3.0)
+  taxWindowAlertsEnabled Boolean   @default(true)
+  taxWindowAlertDays     Int       @default(90)
+  lastEvaluatedAt        DateTime?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+}
+
+model SituationAlert {
+  id         String    @id @default(cuid())
+  type       String
+  severity   String
+  title      String
+  message    String
+  actionable String?
+  data       Json?
+  dismissed  Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime?
+
+  @@index([dismissed, createdAt])
+  @@index([type, dismissed])
+}
+
+/// PIE V7 — learning loop: recommendation outcomes with 30-day evaluation.
+model RecommendationOutcomeV7 {
+  id                   String    @id @default(cuid())
+  planId               String
+  monthYear            String
+  isin                 String?
+  fundName             String
+  action               String
+  amountCzk            Float
+  aiRationale          String?   @db.Text
+  confidenceScore      Int?
+  trustScore           Int?
+  strategyId           String?
+  predictedReturn      Float?
+  evaluatedAt          DateTime?
+  navAtRecommendation  Float?
+  navAt30Days          Float?
+  actualReturn30d      Float?
+  benchmarkReturn30d   Float?
+  outcomeScore         Int?
+  outcomeLabel         String?
+  outcomeReason        String?
+  confidenceAccurate   Boolean?
+  confidenceError      Float?
+  macroCallCorrect     Boolean?
+  macroNote            String?   @db.Text
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@index([planId])
+  @@index([monthYear])
+  @@index([evaluatedAt])
+  @@index([createdAt])
+}
+
+/// PIE V7 — aggregate learning insights from outcome evaluation.
+model LearningInsight {
+  id                    String   @id @default(cuid())
+  periodStart           DateTime
+  periodEnd             DateTime
+  totalRecommendations  Int      @default(0)
+  evaluatedCount        Int      @default(0)
+  excellentCount        Int      @default(0)
+  goodCount             Int      @default(0)
+  neutralCount          Int      @default(0)
+  poorCount             Int      @default(0)
+  badCount              Int      @default(0)
+  equityAccuracyPct     Float?
+  bondAccuracyPct       Float?
+  timingAccuracyPct     Float?
+  avgConfidenceScore    Float?
+  avgActualOutcome      Float?
+  calibrationError      Float?
+  macroCallAccuracyPct  Float?
+  lessons               String[]
+  generatedAt           DateTime @default(now())
+
+  @@index([generatedAt])
+}
+
+/// PIE V7 — user-defined life goals (no hardcoded data).
+model LifeGoal {
+  id                      String   @id @default(cuid())
+
+  name                    String
+  category                String
+  priority                Int      @default(3)
+  status                  String   @default("ACTIVE")
+  icon                    String?
+
+  targetAmountCzk         Decimal  @db.Decimal(14, 2)
+  targetCurrency          String   @default("CZK")
+  targetDate              DateTime?
+
+  currentAmountCzk        Decimal  @default(0) @db.Decimal(14, 2)
+  linkedAccountIds        String[]
+  monthlyContributionCzk  Decimal  @default(0) @db.Decimal(14, 2)
+
+  strategy                String   @default("BALANCED_FUND")
+  expectedReturnPct       Decimal  @default(8) @db.Decimal(7, 4)
+
+  loanEnabled             Boolean  @default(false)
+  loanAmountCzk           Decimal? @db.Decimal(14, 2)
+  loanRatePct             Decimal? @db.Decimal(7, 4)
+  loanTermYears           Int?
+  downPaymentPct          Decimal  @default(20) @db.Decimal(7, 4)
+
+  projectedCompletionDate DateTime?
+  projectedFinalAmountCzk Decimal? @db.Decimal(14, 2)
+  onTrackStatus           String?
+  monthsToTarget          Int?
+  monthlyNeeded           Decimal? @db.Decimal(14, 2)
+
+  lastInsight             String?  @db.Text
+  lastInsightAt           DateTime?
+
+  notes                   String?
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  contributions           GoalContribution[]
+
+  @@index([status, priority])
+  @@index([category])
+}
+
+model GoalContribution {
+  id         String   @id @default(cuid())
+  goalId     String
+  goal       LifeGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  monthYear  String
+  plannedCzk Decimal  @db.Decimal(14, 2)
+  actualCzk  Decimal  @default(0) @db.Decimal(14, 2)
+  note       String?
+  createdAt  DateTime @default(now())
+
+  @@unique([goalId, monthYear])
+  @@index([goalId])
+}
+
+/// Lump-sum wealth deployment plans (PIE V7 Sprint 6).
+model DeploymentPlanRecord {
+  id         String    @id @default(cuid())
+  status     String    @default("DRAFT")
+  inputJson  Json
+  planJson   Json
+  createdAt  DateTime  @default(now())
+  executedAt DateTime?
+
+  @@index([createdAt])
+}
+
+enum DcaStatus {
+  PENDING
+  PARTIAL
+  EXECUTED
+  SKIPPED
+}
+
+/// DCA month-by-month execution tracking (BUILD I).
+model DcaExecutionLog {
+  id           String    @id @default(cuid())
+  monthYear    String
+  monthIndex   Int
+  totalMonths  Int
+  plannedCzk   Float
+  executedCzk  Float     @default(0)
+  status       DcaStatus @default(PENDING)
+  executedAt   DateTime?
+  notes        String?
+  allocations  Json      @default("[]")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([monthYear])
+  @@index([status])
+}

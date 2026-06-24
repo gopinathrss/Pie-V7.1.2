@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en" class="preload">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PIE — Get started</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles/index.css" />
+  </head>
+  <body>
+    <div class="wizard-shell onb-wrap">
+      <div class="wizard-inner onb-inner">
+        <div class="wizard-brand">
+          <div class="wizard-brand-mark" style="margin-bottom: var(--space-2)">
+            <img src="/assets/pie-logo.svg" width="40" height="40" alt="PIE" />
+          </div>
+          <div class="wizard-brand-name">PIE</div>
+          <div class="wizard-brand-meta">Personal Investment Engine · 5-step setup</div>
+        </div>
+
+        <div class="wizard-dots onb-dots" id="dots" aria-hidden="true"></div>
+
+        <div class="card" id="card">
+          <section class="onb-step" data-step="1">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">1 — About you</h2>
+                <p class="card-subtitle">Basics for cashflow, tax context and display.</p>
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="form-field-label" for="p_name">Full name</label>
+              <input id="p_name" type="text" class="form-field-input" required />
+            </div>
+            <div class="form-field">
+              <label class="form-field-label" for="p_dob">Date of birth</label>
+              <input id="p_dob" type="date" class="form-field-input" required />
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-field-label" for="p_tax">Tax residency</label>
+                <select id="p_tax" class="form-field-select">
+                  <option value="CZ">Czech Republic</option>
+                  <option value="DE">Germany</option>
+                  <option value="NL">Netherlands</option>
+                  <option value="OTHER">Other</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="form-field-label" for="p_ccy">Home currency</label>
+                <select id="p_ccy" class="form-field-select">
+                  <option value="CZK">CZK</option>
+                  <option value="EUR">EUR</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <span></span>
+              <button class="btn btn-primary btn-sm" data-goto="2" type="button">Continue</button>
+            </div>
+          </section>
+
+          <section class="onb-step" data-step="2" style="display: none;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">2 — Income</h2>
+                <p class="card-subtitle">Monthly take-home in CZK and salary day.</p>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-field-label" for="p_income">Monthly net income (CZK)</label>
+                <input id="p_income" type="number" min="0" step="1000" class="form-field-input" required />
+              </div>
+              <div class="form-field">
+                <label class="form-field-label" for="p_sal">Salary day of month</label>
+                <input id="p_sal" type="number" min="1" max="31" value="15" class="form-field-input" required />
+              </div>
+            </div>
+            <p class="form-field-help" style="margin-top: var(--space-3);">
+              Add additional recurring income later in the Finances page.
+            </p>
+            <div class="form-actions">
+              <button class="btn btn-ghost btn-sm" data-goto="1" type="button">Back</button>
+              <button class="btn btn-primary btn-sm" data-goto="3" type="button">Continue</button>
+            </div>
+          </section>
+
+          <section class="onb-step" data-step="3" style="display: none;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">3 — Fixed expenses</h2>
+                <p class="card-subtitle">At least one line is required.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="btnCzech" type="button">Use Czech expat preset</button>
+            </div>
+            <div class="form-field-help" id="fixTotal" style="margin-bottom: var(--space-3);">
+              Fixed costs: 0 CZK / month
+            </div>
+            <div id="expRoot"></div>
+            <div style="margin-top: var(--space-3);">
+              <button class="btn btn-secondary btn-sm" id="btnAddExp" type="button">+ Add expense</button>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-ghost btn-sm" data-goto="2" type="button">Back</button>
+              <button class="btn btn-primary btn-sm" data-goto="4" type="button">Continue</button>
+            </div>
+          </section>
+
+          <section class="onb-step" data-step="4" style="display: none;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">4 — Goals &amp; risk</h2>
+                <p class="card-subtitle">Targets feed allocation and emergency sizing.</p>
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="form-field-label">Risk profile</label>
+              <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;" id="riskRow">
+                <button class="btn btn-secondary btn-sm" data-risk="CONSERVATIVE" type="button">Conservative</button>
+                <button class="btn btn-primary btn-sm" data-risk="MODERATE" type="button">Moderate</button>
+                <button class="btn btn-secondary btn-sm" data-risk="GROWTH" type="button">Growth</button>
+              </div>
+              <input type="hidden" id="p_risk" value="MODERATE" />
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-field-label" for="p_rtg">Retirement age</label>
+                <input id="p_rtg" type="number" value="50" min="40" max="80" class="form-field-input" />
+              </div>
+              <div class="form-field">
+                <label class="form-field-label" for="p_rtm">Retirement spend (CZK / month)</label>
+                <input id="p_rtm" type="number" value="35000" min="0" step="500" class="form-field-input" />
+              </div>
+              <div class="form-field">
+                <label class="form-field-label" for="p_emg">Emergency target (CZK)</label>
+                <input id="p_emg" type="number" value="0" min="0" step="1000" class="form-field-input" />
+              </div>
+            </div>
+            <p class="form-field-help">Default emergency target = 6 × your fixed total (editable).</p>
+            <div class="form-actions">
+              <button class="btn btn-ghost btn-sm" data-goto="3" type="button">Back</button>
+              <button class="btn btn-primary btn-sm" data-goto="5" type="button">Continue</button>
+            </div>
+          </section>
+
+          <section class="onb-step" data-step="5" style="display: none;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">5 — Optional events</h2>
+                <p class="card-subtitle">Upcoming spends that reserve cash in the next 90 days.</p>
+              </div>
+            </div>
+            <div id="evRoot"></div>
+            <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3);">
+              <button class="btn btn-secondary btn-sm" id="btnAddEv" type="button">+ Add event</button>
+              <button class="btn btn-ghost btn-sm" id="btnSkipEv" type="button">Skip and finish</button>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-ghost btn-sm" data-goto="4" type="button">Back</button>
+              <button class="btn btn-primary btn-sm" id="btnFinish" type="button">Finish setup</button>
+            </div>
+          </section>
+        </div>
+
+        <p class="form-field-help" style="text-align: center; margin-top: var(--space-4);">
+          <a href="/" style="color: var(--color-accent-base); text-decoration: none;">Back to Overview</a>
+        </p>
+      </div>
+    </div>
+
+    <script src="/scripts/onboarding.js"></script>
+  </body>
+</html>

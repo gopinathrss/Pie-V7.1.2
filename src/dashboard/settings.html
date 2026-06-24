@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="en" class="preload">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PIE — Settings</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles/index.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+      <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              class="topbar-menu-trigger"
+              aria-label="Open menu"
+              id="menu-toggle"
+              type="button"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M2 4 H14 M2 8 H14 M2 12 H14" />
+              </svg>
+            </button>
+            <h1 class="topbar-page-title">Settings</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="btn btn-ghost btn-sm" id="refresh-btn" type="button">Refresh</button>
+          </div>
+        </header>
+
+        <div class="content settings-stack">
+          <nav class="settings-nav" aria-label="Settings sections">
+            <a href="#section-profile">👤 Profile</a>
+            <a href="#section-notifications">🔔 Notifications</a>
+            <a href="#section-intelligence">🧠 Intelligence</a>
+            <a href="#section-security">🔐 Security</a>
+            <a href="#section-finance">📊 Finance</a>
+            <a href="#section-connect">🔌 Integrations</a>
+            <a href="#section-prefs">🎨 Preferences</a>
+            <a href="#section-system">⚙️ System</a>
+          </nav>
+
+          <section class="settings-section" id="section-profile">
+            <div class="settings-section__header">
+              <div class="settings-section__icon settings-section__icon--finance">👤</div>
+              <div>
+                <h2 class="settings-section__title">Profile</h2>
+                <p class="settings-section__subtitle">Identity and salary timing for auto plan generation.</p>
+              </div>
+            </div>
+            <div class="settings-section__body">
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Personal profile</h2>
+                    <p class="card-subtitle">
+                      Full income and risk settings live on the
+                      <a href="/finances">Finances page</a>.
+                    </p>
+                  </div>
+                  <button class="btn btn-primary btn-sm" id="save-profile" type="button">Save</button>
+                </div>
+                <div class="form-row">
+                  <div class="form-field">
+                    <label class="form-field-label" for="p_name">Name</label>
+                    <input id="p_name" type="text" class="form-field-input" placeholder="Your name" />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-field-label" for="p_salary_day">Salary day of month</label>
+                    <input id="p_salary_day" type="number" min="1" max="28" step="1" class="form-field-input" />
+                    <p class="form-field-help">Auto plan runs the day after (e.g. salary 15 → plan on 16).</p>
+                  </div>
+                </div>
+                <div id="st_profile" class="ai-status-panel settings-section-status ai-status-muted" style="display: none; margin-top: var(--space-4)" aria-live="polite"></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="settings-section" id="section-notifications">
+            <div class="settings-section__header">
+              <div class="settings-section__icon settings-section__icon--connect">🔔</div>
+              <div>
+                <h2 class="settings-section__title">Notifications</h2>
+                <p class="settings-section__subtitle">Telegram digest, plan delivery, and alert channels.</p>
+              </div>
+            </div>
+            <div class="settings-section__body">
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Channels &amp; delivery</h2>
+                    <p class="card-subtitle">Email + Telegram channels.</p>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-end">
+                    <button class="btn btn-ghost btn-sm" id="send-test-email" type="button">Send test email</button>
+                    <button class="btn btn-primary btn-sm" id="save-notify" type="button">Save</button>
+                  </div>
+                </div>
+                <p class="form-field-help" style="margin-top: calc(-1 * var(--space-2)); margin-bottom: var(--space-3)">
+                  Bot token: <strong>Integrations → Telegram Bot</strong>. Chat ID below (or on the integration row).
+                </p>
+                <div class="form-row">
+                  <div class="form-field">
+                    <label class="form-field-label" for="n_email">Plan delivery email</label>
+                    <input id="n_email" type="email" class="form-field-input" />
+                  </div>
+                  <div class="form-field" style="flex: 1; min-width: 14rem">
+                    <label class="form-field-label" for="n_tg">Telegram chat ID</label>
+                    <div style="display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: stretch">
+                      <input id="n_tg" type="text" class="form-field-input" style="flex: 1; min-width: 10rem" />
+                      <button class="btn btn-ghost btn-sm" id="test-telegram-notify" type="button" style="align-self: flex-end">
+                        Test Telegram
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="toggle-row" style="margin-top: var(--space-4)">
+                  <div class="toggle-row-text">
+                    <div class="toggle-row-title">Daily Telegram digest</div>
+                    <div class="toggle-row-desc">Morning portfolio summary via Telegram (uses Alerts enabled).</div>
+                  </div>
+                  <label class="toggle">
+                    <input type="checkbox" id="n_alerts" />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+                <div class="form-row" style="margin-top: var(--space-3)">
+                  <div class="form-field">
+                    <label class="form-field-label" for="n_digest_time">Digest time (Europe/Prague)</label>
+                    <select id="n_digest_time" class="form-field-select">
+                      <option value="6:0">06:00</option>
+                      <option value="7:0">07:00</option>
+                      <option value="8:0">08:00</option>
+                      <option value="9:0">09:00</option>
+                      <option value="10:0">10:00</option>
+                      <option value="12:0">12:00</option>
+                      <option value="18:0">18:00</option>
+                      <option value="21:0">21:00</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="toggle-row" style="margin-top: var(--space-4)">
+                  <div class="toggle-row-text">
+                    <div class="toggle-row-title">Auto-generate plan on salary day</div>
+                    <div class="toggle-row-desc">Creates next month&apos;s plan the day after your salary day.</div>
+                  </div>
+                  <label class="toggle">
+                    <input type="checkbox" id="n_auto_plan" checked />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+                <div class="toggle-row">
+                  <div class="toggle-row-text">
+                    <div class="toggle-row-title">Send plan to email when generated</div>
+                    <div class="toggle-row-desc">Email plan summary to Plan delivery email above.</div>
+                  </div>
+                  <label class="toggle">
+                    <input type="checkbox" id="n_monthly" />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+                <div class="toggle-row">
+                  <div class="toggle-row-text">
+                    <div class="toggle-row-title">Notify via Telegram when plan is generated</div>
+                    <div class="toggle-row-desc">Short summary with link to This month.</div>
+                  </div>
+                  <label class="toggle">
+                    <input type="checkbox" id="n_plan_telegram" checked />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+                <div id="st_notify" class="ai-status-panel settings-section-status ai-status-muted" style="display: none; margin-top: var(--space-4)" aria-live="polite"></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="settings-section" id="section-intelligence">
+            <div class="settings-section__header">
+              <div class="settings-section__icon settings-section__icon--finance">🧠</div>
+              <div>
+                <h2 class="settings-section__title">Intelligence</h2>
+                <p class="settings-section__subtitle">AI providers, confidence display, and macro data sources.</p>
+              </div>
+            </div>
+            <div class="settings-section__body">
+              <section class="card" id="ai-provider-v52-intel">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">AI providers</h2>
+                    <p class="card-subtitle">Active model for Ask PIE and plan enrichment.</p>
+                  </div>
+                </div>
+                <p class="form-field-help">
+                  Full provider cards are under <a href="#section-connect">Integrations</a>. Set the active provider there.
+                </p>
+                <div class="ai-provider-toolbar">
+                  <div class="form-field" style="min-width: 14rem; flex: 1">
+                    <label class="form-field-label" for="ai_active_provider_intel">Active AI provider</label>
+                    <select id="ai_active_provider_intel" class="form-field-select" disabled aria-hidden="true">
+                      <option value="">— sync from Integrations —</option>
+                    </select>
+                  </div>
+                </div>
+                <p id="ai_active_intel_mirror" class="form-field-help" style="margin-top: var(--space-2)">—</p>
+              </section>
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Display &amp; data</h2>
+                  </div>
+                  <button class="btn btn-primary btn-sm" id="save-intelligence-prefs" type="button">Save</button>
+                </div>
+                <div class="toggle-row">
+                  <div class="toggle-row-text">
+                    <div class="toggle-row-title">Show confidence scores</div>
+                    <div class="toggle-row-desc">Trust layer confidence on This month and portfolio views.</div>
+                  </div>
+                  <label class="toggle">
+                    <input type="checkbox" id="n_confidence" checked />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+                <div class="form-field" style="margin-top: var(--space-4)">
+                  <label class="form-field-label">FRED API (US macro)</label>
+                  <p id="fred-status-line" class="form-field-help">Checking…</p>
+                  <p class="form-field-help">Set <code>FRED_API_KEY</code> in <code>.env</code> for Fed rate and US CPI in macro pulse.</p>
+                </div>
+                <div id="st_intelligence" class="ai-status-panel settings-section-status ai-status-muted" style="display: none; margin-top: var(--space-4)" aria-live="polite"></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="settings-section" id="section-security">
+            <div class="settings-section__header">
+              <div class="settings-section__icon settings-section__icon--security">🔐</div>
+              <div>
+                <h2 class="settings-section__title">Profile &amp; Security</h2>
+                <p class="settings-section__subtitle">Your identity, login credentials, and encryption settings.</p>
+              </div>
+            </div>
+            <div class="settings-section__body">
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Dashboard login</h2>
+                    <p class="card-subtitle">Protect access to PIE in the browser.</p>
+                  </div>
+                </div>
+                <div class="toggle-row" style="margin-top: var(--space-2)">
+                  <div class="toggle-row-text">
+                    <div class="toggle-row-title">Require login</div>
+                    <div class="toggle-row-desc">
+                      When on, the browser must sign in. First visit: open <a href="/login.html">/login.html</a> and use the
+                      <strong>bootstrap phrase</strong> you set below (stored hashed) <em>or</em>
+                      <code>PIE_AUTH_BOOTSTRAP_KEY</code> from <code>.env</code>. Set <code>PIE_DASHBOARD_AUTH=0</code> in
+                      <code>.env</code> only if you lock yourself out (forces login off).
+                    </div>
+                  </div>
+                  <label class="toggle">
+                    <input type="checkbox" id="as_dashboard_auth" />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+                <div class="form-field" style="margin-top: var(--space-4)">
+                  <label class="form-field-label" for="as_bootstrap_phrase">Bootstrap phrase (optional)</label>
+                  <input
+                    id="as_bootstrap_phrase"
+                    type="password"
+                    class="form-field-input"
+                    autocomplete="new-password"
+                    placeholder="Leave blank to keep unchanged · min 8 characters when setting"
+                  />
+                  <p id="as_bootstrap_hint" class="form-field-help" style="margin-top: var(--space-2)"></p>
+                </div>
+                <p id="secrets-at-rest-note" class="form-field-help" style="margin: var(--space-4) 0 0"></p>
+              </section>
+            </div>
+          </section>
+
+          <section class="settings-section" id="section-finance">
+            <div class="settings-section__header">
+              <div class="settings-section__icon settings-section__icon--finance">📊</div>
+              <div>
+                <h2 class="settings-section__title">Financial Intelligence</h2>
+                <p class="settings-section__subtitle">Core parameters that drive your monthly plan and strategies.</p>
+              </div>
+            </div>
+            <div class="settings-section__body">
+              <section class="card">
+                <div class="intelligence-summary-widget">
+                  <div class="isw-header">
+                    <span class="isw-title">Intelligence summary</span>
+                    <a href="/portfolio" class="isw-link">Manage strategies →</a>
+                  </div>
+                  <div class="isw-grid">
+                    <div class="isw-item">
+                      <span class="isw-label">Approved strategies</span>
+                      <span class="isw-value" id="isw-approved">—</span>
+                    </div>
+                    <div class="isw-item">
+                      <span class="isw-label">Pending approval</span>
+                      <span class="isw-value" id="isw-proposed">—</span>
+                    </div>
+                    <div class="isw-item">
+                      <span class="isw-label">Sleeping cash</span>
+                      <span class="isw-value" id="isw-sleeping">—</span>
+                    </div>
+                    <div class="isw-item">
+                      <span class="isw-label">Annual real loss</span>
+                      <span class="isw-value isw-value--warn" id="isw-loss">—</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Allocation targets</h2>
+                    <p class="card-subtitle">Equity + Bonds + Cash must sum to 100%.</p>
+                  </div>
+                  <button class="btn btn-primary btn-sm" id="save-targets" type="button">Save</button>
+                </div>
+                <div class="form-row">
+                  <div class="form-field">
+                    <label class="form-field-label" for="t_eq">Equity %</label>
+                    <input id="t_eq" type="number" min="0" max="100" step="1" class="form-field-input" />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-field-label" for="t_bd">Bonds %</label>
+                    <input id="t_bd" type="number" min="0" max="100" step="1" class="form-field-input" />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-field-label" for="t_cs">Cash %</label>
+                    <input id="t_cs" type="number" min="0" max="100" step="1" class="form-field-input" />
+                  </div>
+                </div>
+                <div class="form-field-help" id="targets-sum">—</div>
+                <div class="toggle-row" style="margin-top: var(--space-4)">
+                  <div class="toggle-row-text">
+                    <div class="toggle-row-title">Allow BUY in tax-free window</div>
+                    <div
+                      class="toggle-row-desc"
+                      title="When off, the planner emits HOLD instead of reduced BUY within 90 days of tax-free anniversary. Recommended for tax optimization."
+                    >
+                      Off = HOLD only before tax-free (default).
+                    </div>
+                  </div>
+                  <label class="toggle">
+                    <input type="checkbox" id="tax_window_buy" />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+                <div id="st_targets" class="ai-status-panel settings-section-status ai-status-muted" style="display: none; margin-top: var(--space-4)" aria-live="polite"></div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Financial settings (V5.2)</h2>
+                    <p class="card-subtitle">Stored in <code>AppSettings</code> — drives strategy guardrails and planning.</p>
+                  </div>
+                  <button class="btn btn-primary btn-sm" id="save-app-prefs" type="button">Save</button>
+                </div>
+                <div class="form-row">
+                  <div class="form-field">
+                    <label class="form-field-label" for="as_risk">Risk profile</label>
+                    <select id="as_risk" class="form-field-select">
+                      <option value="CONSERVATIVE">Conservative</option>
+                      <option value="MODERATE">Moderate</option>
+                      <option value="AGGRESSIVE">Aggressive</option>
+                    </select>
+                  </div>
+                </div>
+                <p class="form-field-help" id="as_risk_priority_note" style="margin-top: 0">
+                  Note: risk profile is also set on the Finances page. The Finances page value takes priority.
+                </p>
+                <p class="form-field-help" id="risk-profile-source" style="margin-top: calc(-1 * var(--space-2))">
+                  Set on <a href="/finances">Finances page</a> — affects strategy guardrails and drift tolerance.
+                </p>
+                <div class="form-row">
+                  <div class="form-field">
+                    <label class="form-field-label" for="as_target_wealth">Annual / lifetime target (Kč)</label>
+                    <input id="as_target_wealth" type="number" min="0" step="10000" class="form-field-input" />
+                    <p class="form-field-help">Used by Overview hero progress and "This month" planner.</p>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-field-label" for="as_target_date">Target date</label>
+                    <input id="as_target_date" type="date" class="form-field-input" />
+                  </div>
+                </div>
+                <div class="form-field" style="margin-top: var(--space-4)">
+                  <label class="form-field-label" for="min-sell-threshold">Min sell threshold (Kč)</label>
+                  <input
+                    type="number"
+                    id="min-sell-threshold"
+                    name="minSellThresholdCzk"
+                    min="0"
+                    step="100"
+                    class="form-field-input"
+                  />
+                  <p class="form-field-help">
+                    Sell rebalancing rows below this amount are suppressed. Default: 1 000 Kč. Prevents trivial sells
+                    where tax exceeds benefit.
+                  </p>
+                </div>
+                <div class="form-field" style="margin-top: var(--space-4)">
+                  <h3 class="card-title" style="font-size: var(--text-base); margin-bottom: var(--space-2)">
+                    Plan assumptions (illustrative)
+                  </h3>
+                  <p class="form-field-help" style="margin-bottom: var(--space-3)">
+                    These rates power the <strong>cost of inaction</strong> card on This Month only. They do not change
+                    fund recommendations or Monte Carlo.
+                  </p>
+                  <div class="form-row">
+                    <div class="form-field">
+                      <label class="form-field-label" for="as_inaction_idle">Idle savings rate assumption (%)</label>
+                      <input
+                        id="as_inaction_idle"
+                        type="number"
+                        min="0"
+                        max="50"
+                        step="0.1"
+                        class="form-field-input"
+                      />
+                    </div>
+                    <div class="form-field">
+                      <label class="form-field-label" for="as_inaction_market">Market return assumption (%)</label>
+                      <input
+                        id="as_inaction_market"
+                        type="number"
+                        min="0"
+                        max="50"
+                        step="0.1"
+                        class="form-field-input"
+                      />
+                    </div>
+                    <div class="form-field">
+                      <label class="form-field-label" for="as_emergency_months">Emergency fund months (reference)</label>
+                      <input
+                        id="as_emergency_months"
+                        type="number"
+                        min="1"
+                        max="36"
+                        step="1"
+                        class="form-field-input"
+                      />
+                    </div>
+                  </div>
+                  <h3 class="card-title" style="font-size: var(--text-base); margin: var(--space-4) 0 var(--space-2)">
+                    India assumptions (illustrative)
+                  </h3>
+                  <p class="form-field-help" style="margin-bottom: var(--space-3)">
+                    Used by India deployment options only. Historical Nifty 50 CAGR often ~12–14% — adjust to your view.
+                  </p>
+                  <div class="form-row">
+                    <div class="form-field">
+                      <label class="form-field-label" for="as_india_nifty">Nifty 50 expected return (%)</label>
+                      <input id="as_india_nifty" type="number" min="0" max="30" step="0.1" class="form-field-input" />
+                    </div>
+                    <div class="form-field">
+                      <label class="form-field-label" for="as_india_repat">Repatriation return assumption (%)</label>
+                      <input id="as_india_repat" type="number" min="0" max="25" step="0.1" class="form-field-input" />
+                    </div>
+                  </div>
+                  <h3 class="card-title" style="font-size: var(--text-base); margin: var(--space-4) 0 var(--space-2)">
+                    AI / property assumptions
+                  </h3>
+                  <div class="form-row">
+                    <div class="form-field">
+                      <label class="form-field-label" for="as_retirement_corpus">Retirement corpus target (Kč, 0 = not set)</label>
+                      <input id="as_retirement_corpus" type="number" min="0" step="100000" class="form-field-input" />
+                      <p class="form-field-help">When not set, Ask PIE property heuristics avoid a synthetic 3M CZK floor.</p>
+                    </div>
+                    <div class="form-field">
+                      <label class="form-field-label" for="as_investable_frac">Investable income fraction (0.05–0.95)</label>
+                      <input id="as_investable_frac" type="number" min="0.05" max="0.95" step="0.01" class="form-field-input" />
+                      <p class="form-field-help">Used when SIP cannot be read from holdings (default 0.30).</p>
+                    </div>
+                  </div>
+                </div>
+                <div id="st_app_prefs" class="ai-status-panel settings-section-status ai-status-muted" style="display: none; margin-top: var(--space-4)" aria-live="polite"></div>
+              </section>
+
+              <section class="card" id="situation-profile-settings">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Situation (job transition)</h2>
+                    <p class="card-subtitle">Feeds India NRE guidance and liquidity copy. Stored in <code>SituationProfile</code>.</p>
+                  </div>
+                  <button class="btn btn-primary btn-sm" id="save-situation-profile" type="button">Save</button>
+                </div>
+                <div class="toggle-row" style="margin-bottom: var(--space-3)">
+                  <div class="toggle-row-text">
+                    <div class="toggle-row-title">Job search active</div>
+                    <div class="toggle-row-desc">When on, PIE keeps more NRE liquidity for a transition window.</div>
+                  </div>
+                  <label class="toggle">
+                    <input type="checkbox" id="sit_job_search_active" />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+                <div class="form-field">
+                  <label class="form-field-label" for="sit_job_transition_months">Expected job transition timeline (months)</label>
+                  <input id="sit_job_transition_months" type="number" min="1" max="60" step="1" class="form-field-input" />
+                  <p class="form-field-help">Default 12 when unset. Used in India deployment narrative.</p>
+                </div>
+                <div id="st_situation_profile" class="ai-status-panel settings-section-status ai-status-muted" style="display: none; margin-top: var(--space-3)" aria-live="polite"></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="settings-section" id="section-connect">
+            <div class="settings-section__header">
+              <div class="settings-section__icon settings-section__icon--connect">🔌</div>
+              <div>
+                <h2 class="settings-section__title">Accounts &amp; Integrations</h2>
+                <p class="settings-section__subtitle">AI providers, email, Telegram, and external data sources.</p>
+              </div>
+            </div>
+            <div class="settings-section__body">
+              <section class="card" id="ai-provider-v52">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">AI providers</h2>
+                    <p class="card-subtitle">
+                      Exactly one active model at a time — <code>AppSettings.defaultAiProviderKey</code> + encrypted keys in
+                      <code>IntegrationProvider</code>. Test results in <code>IntegrationStatus</code>.
+                    </p>
+                  </div>
+                </div>
+                <div class="ai-provider-toolbar">
+                  <div class="form-field" style="min-width: 14rem; flex: 1">
+                    <label class="form-field-label" for="ai_active_provider">Active AI provider</label>
+                    <select id="ai_active_provider" class="form-field-select" aria-describedby="ai_active_help">
+                      <option value="">— None —</option>
+                      <option value="ai.openai">OpenAI</option>
+                      <option value="ai.anthropic">Claude (Anthropic)</option>
+                      <option value="ai.gemini">Gemini (Google)</option>
+                    </select>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" id="ai_apply_active" style="display: none">
+                    Apply selection
+                  </button>
+                </div>
+                <p id="ai_active_banner" class="form-field-help" style="margin-top: var(--space-2); margin-bottom: var(--space-3)"></p>
+                <div id="st_ai_apply" class="ai-status-panel settings-section-status ai-status-muted" style="display: none; margin-top: var(--space-2)" aria-live="polite"></div>
+                <p id="ai_active_help" class="form-field-help" style="margin-top: calc(-1 * var(--space-2)); margin-bottom: var(--space-3)">
+                  Choose who is <strong>live</strong> for Ask PIE, then click <strong>Apply selection</strong>. Saving a card
+                  below also sets that provider active.
+                </p>
+                <div id="ai_unconfigured_warn" class="callout callout-warning" style="display: none; margin-bottom: var(--space-4)"></div>
+                <div id="ai_provider_cards" class="ai-provider-cards-grid"></div>
+                <div id="ai_status_mount" class="ai-status-panel ai-status-muted" aria-live="polite"></div>
+              </section>
+
+              <section class="card" id="integrations-v52">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Email, Telegram &amp; data sources</h2>
+                    <p class="card-subtitle">
+                      SMTP (incl. Gmail OAuth), Telegram Bot, IMAP test config, FX API — secrets in <code>IntegrationProvider</code>.
+                    </p>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" id="reload-integrations" type="button">Reload</button>
+                </div>
+                <div class="callout callout-info" style="margin-bottom: var(--space-4)">
+                  IMAP email <strong>ingestion</strong> still uses the “Email ingestion” card below (<code>Settings.imap*</code>).
+                  Configure <code>comms.imap</code> here for future wiring / tests.
+                </div>
+                <div id="integrations-grid" class="integrations-grid" aria-live="polite">
+                  <div class="empty-state"><div class="empty-state-message">Loading integrations…</div></div>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Email ingestion</h2>
+                    <p class="card-subtitle">IMAP poll for transaction emails (Path B).</p>
+                  </div>
+                  <button class="btn btn-primary btn-sm" id="save-imap" type="button">Save</button>
+                </div>
+                <div class="toggle-row">
+                  <div class="toggle-row-text">
+                    <div class="toggle-row-title">Auto-ingest emails</div>
+                    <div class="toggle-row-desc">Hourly poll between 09:00 and 21:00 Europe/Prague.</div>
+                  </div>
+                  <label class="toggle">
+                    <input type="checkbox" id="i_auto" />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+                <div class="form-row" style="margin-top: var(--space-3);">
+                  <div class="form-field">
+                    <label class="form-field-label" for="i_host">IMAP host</label>
+                    <input id="i_host" type="text" class="form-field-input" placeholder="imap.gmail.com" />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-field-label" for="i_port">Port</label>
+                    <input id="i_port" type="number" class="form-field-input" placeholder="993" />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-field-label" for="i_user">User</label>
+                    <input id="i_user" type="email" class="form-field-input" />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-field-label" for="i_pwd">App password</label>
+                    <input id="i_pwd" type="password" class="form-field-input" placeholder="••••••" />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-ghost btn-sm" id="test-imap" type="button">Test connection</button>
+                  <button class="btn btn-secondary btn-sm" id="run-imap" type="button">Run now</button>
+                </div>
+                <div id="st_imap" class="ai-status-panel settings-section-status ai-status-muted" style="display: none; margin-top: var(--space-4)" aria-live="polite"></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="settings-section" id="section-prefs">
+            <div class="settings-section__header">
+              <div class="settings-section__icon settings-section__icon--prefs">🎨</div>
+              <div>
+                <h2 class="settings-section__title">Preferences</h2>
+                <p class="settings-section__subtitle">Display, theme, and personalisation.</p>
+              </div>
+            </div>
+            <div class="settings-section__body">
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Appearance</h2>
+                    <p class="card-subtitle">One control — persisted in <code>AppSettings.themeMode</code> and local cache.</p>
+                  </div>
+                </div>
+                <div class="theme-segmented" role="radiogroup" aria-label="Theme">
+                  <button type="button" class="theme-seg" data-theme-seg="auto" aria-pressed="false">Auto</button>
+                  <button type="button" class="theme-seg" data-theme-seg="light" aria-pressed="false">Light</button>
+                  <button type="button" class="theme-seg" data-theme-seg="dark" aria-pressed="false">Dark</button>
+                </div>
+                <div id="st_theme" class="ai-status-panel settings-section-status ai-status-muted" style="display: none; margin-top: var(--space-4)" aria-live="polite"></div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Display preferences (V5.2)</h2>
+                    <p class="card-subtitle">Stored in <code>AppSettings</code>.</p>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-field">
+                    <label class="form-field-label" for="as_display_ccy">Display currency</label>
+                    <select id="as_display_ccy" class="form-field-select">
+                      <option value="CZK">CZK</option>
+                      <option value="EUR">EUR</option>
+                      <option value="USD">USD</option>
+                      <option value="INR">INR</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-field">
+                    <label class="form-field-label" for="as_timezone">Timezone</label>
+                    <select id="as_timezone" class="form-field-select">
+                      <option value="Europe/Prague">Europe/Prague</option>
+                      <option value="Europe/London">Europe/London</option>
+                      <option value="Europe/Berlin">Europe/Berlin</option>
+                      <option value="Asia/Kolkata">Asia/Kolkata</option>
+                      <option value="America/New_York">America/New_York</option>
+                      <option value="UTC">UTC</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-field-label" for="as_accent">Accent color</label>
+                    <select id="as_accent" class="form-field-select">
+                      <option value="BLUE">Blue (default)</option>
+                      <option value="GREEN">Green</option>
+                      <option value="PURPLE">Purple</option>
+                      <option value="AMBER">Amber</option>
+                      <option value="ROSE">Rose</option>
+                    </select>
+                    <p class="form-field-help">Applied immediately on save (refresh other tabs).</p>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label class="form-field-label" for="as_categories">Custom categories (comma separated)</label>
+                  <input id="as_categories" type="text" class="form-field-input"
+                    placeholder="Coffee, Books, Travel, Hobbies" />
+                  <p class="form-field-help">
+                    Used by This Month planner to label discretionary buckets. Existing entries are kept.
+                  </p>
+                </div>
+                <div class="settings-card__actions">
+                  <button class="btn btn-primary" type="button" onclick="saveDisplayPreferences()">
+                    Save preferences
+                  </button>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section class="settings-section" id="section-system">
+            <div class="settings-section__header">
+              <div class="settings-section__icon settings-section__icon--system">⚙️</div>
+              <div>
+                <h2 class="settings-section__title">System &amp; Data</h2>
+                <p class="settings-section__subtitle">Backups, diagnostics, and advanced settings.</p>
+              </div>
+            </div>
+            <div class="settings-section__body">
+              <section class="card" id="data-refresh-master">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Data refresh</h2>
+                    <p class="card-subtitle">
+                      Master run executes FX, library prices, Czech NAV, India AMFI, metrics, macro pulse, and situation
+                      awareness in sequence (30s per step, up to 5 minutes total).
+                    </p>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="data-refresh-all-btn">
+                  Refresh everything
+                </button>
+                <p class="form-field-help" id="data-refresh-last-full" style="margin-top: var(--space-2)">
+                  Last full refresh: never (this browser)
+                </p>
+                <div
+                  id="st_data_refresh_master"
+                  class="ai-status-panel settings-section-status ai-status-muted"
+                  style="display: none; margin-top: var(--space-3)"
+                  aria-live="polite"
+                ></div>
+                <div class="form-field-help" style="margin-top: var(--space-4); font-weight: 600">
+                  Individual refreshes
+                </div>
+                <ul class="settings-data-refresh-list" style="list-style: none; padding: 0; margin: var(--space-3) 0 0 0">
+                  <li style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2)">
+                    <span style="min-width: 8rem">FX rates</span>
+                    <button type="button" class="btn btn-ghost btn-sm" data-refresh-action="fx">Refresh</button>
+                    <span class="text-tertiary" style="font-size: 0.85rem" data-refresh-last="fx">Last: —</span>
+                    <span data-refresh-status="fx"></span>
+                  </li>
+                  <li style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2)">
+                    <span style="min-width: 8rem">Fund prices</span>
+                    <button type="button" class="btn btn-ghost btn-sm" data-refresh-action="prices">Refresh</button>
+                    <span class="text-tertiary" style="font-size: 0.85rem" data-refresh-last="prices">Last: —</span>
+                    <span data-refresh-status="prices"></span>
+                  </li>
+                  <li style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2)">
+                    <span style="min-width: 8rem">Czech NAV</span>
+                    <button type="button" class="btn btn-ghost btn-sm" data-refresh-action="czechNav">Refresh</button>
+                    <span class="text-tertiary" style="font-size: 0.85rem" data-refresh-last="czechNav">Last: —</span>
+                    <span data-refresh-status="czechNav"></span>
+                  </li>
+                  <li style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2)">
+                    <span style="min-width: 8rem">India prices</span>
+                    <button type="button" class="btn btn-ghost btn-sm" data-refresh-action="indiaAmfi">Refresh</button>
+                    <span class="text-tertiary" style="font-size: 0.85rem" data-refresh-last="indiaAmfi">Last: —</span>
+                    <span data-refresh-status="indiaAmfi"></span>
+                  </li>
+                  <li style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2)">
+                    <span style="min-width: 8rem">Macro pulse</span>
+                    <button type="button" class="btn btn-ghost btn-sm" data-refresh-action="macro">Refresh</button>
+                    <span class="text-tertiary" style="font-size: 0.85rem" data-refresh-last="macro">Last: —</span>
+                    <span data-refresh-status="macro"></span>
+                  </li>
+                  <li style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2)">
+                    <span style="min-width: 8rem">Fund metrics</span>
+                    <button type="button" class="btn btn-ghost btn-sm" data-refresh-action="libScores">Refresh</button>
+                    <span class="text-tertiary" style="font-size: 0.85rem" data-refresh-last="libScores">Last: —</span>
+                    <span data-refresh-status="libScores"></span>
+                  </li>
+                  <li style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2)">
+                    <span style="min-width: 8rem">Situation</span>
+                    <button type="button" class="btn btn-ghost btn-sm" data-refresh-action="situation">Refresh</button>
+                    <span class="text-tertiary" style="font-size: 0.85rem" data-refresh-last="situation">Last: —</span>
+                    <span data-refresh-status="situation"></span>
+                  </li>
+                </ul>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Recommended configuration</h2>
+                    <p class="card-subtitle">Apply known-good goal dates, emergency fund contribution, and OpenAI default in one click.</p>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="apply-recommended-config-btn">
+                  Apply recommended configuration
+                </button>
+                <div
+                  id="st_apply_recommended_config"
+                  class="ai-status-panel settings-section-status ai-status-muted"
+                  style="display: none; margin-top: var(--space-3)"
+                  aria-live="polite"
+                ></div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Learning loop</h2>
+                    <p class="card-subtitle">Dry-run outcome evaluation without writing to the database.</p>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="learning-simulate-btn">
+                  Simulate learning evaluation
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" id="learning-backfill-strategy-btn" style="margin-left: var(--space-2)">
+                  Backfill strategy links
+                </button>
+                <div
+                  id="st_learning_simulate"
+                  class="ai-status-panel settings-section-status ai-status-muted"
+                  style="display: none; margin-top: var(--space-3)"
+                  aria-live="polite"
+                ></div>
+              </section>
+
+              <section class="card">
+                <div class="toggle-row">
+                  <div class="toggle-row-text">
+                    <div class="toggle-row-title">AI debug logging</div>
+                    <div class="toggle-row-desc">Extra server logs for AI context (also respects <code>PIE_DEBUG_AI_CONTEXT=1</code> or legacy <code>ARTHA_DEBUG_AI_CONTEXT=1</code>).</div>
+                  </div>
+                  <label class="toggle">
+                    <input type="checkbox" id="as_ai_debug" />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Data &amp; backups</h2>
+                    <p class="card-subtitle">Local-only snapshots; nothing leaves the box without your action.</p>
+                  </div>
+                  <a class="btn btn-ghost btn-sm" href="/help#databases">Help: databases &amp; hosting</a>
+                </div>
+                <div class="callout callout-info">
+                  Local-only snapshot. The export bundle is a JSON file containing your holdings,
+                  accounts, India MFs/FDs, settings, and integrations <em>(secrets remain encrypted)</em>.
+                  Use it to migrate to a new box or hand off to a backup tool. Nothing leaves your
+                  server until you click Download.
+                </div>
+                <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3)">
+                  <button type="button" class="btn btn-primary btn-sm" id="backup-export-btn">
+                    Download backup
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="backup-import-btn">
+                    Restore from backup…
+                  </button>
+                  <input type="file" id="backup-file" accept="application/json" style="display:none" />
+                </div>
+                <div id="st_backup" class="ai-status-panel settings-section-status ai-status-muted"
+                  style="display: none; margin-top: var(--space-3)" aria-live="polite"></div>
+                <div class="callout callout-warning" style="margin-top: var(--space-4)">
+                  <div class="toggle-row-title" style="margin-bottom: var(--space-2)">Reset portfolio (fresh start)</div>
+                  <p class="form-field-help" style="margin-top: 0">
+                    Clears <strong>personal</strong> portfolio data on <code>DATABASE_URL</code> (holdings, accounts,
+                    snapshots, plans, AI memory, etc.). Keeps <strong>Settings</strong>, <strong>AppSettings</strong>,
+                    <strong>integrations</strong>, and the instrument <strong>library</strong>.
+                    <a href="/help#reset">Full details →</a>
+                  </p>
+                  <div class="form-field" style="margin-top: var(--space-3)">
+                    <label class="form-field-label" for="fresh-start-confirm">Type <code>reset</code> to confirm</label>
+                    <input id="fresh-start-confirm" type="text" class="form-field-input" placeholder="reset" autocomplete="off" />
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" id="fresh-start-btn" style="margin-top: var(--space-3)">
+                    Reset my portfolio
+                  </button>
+                  <div
+                    id="st_portfolio_reset"
+                    class="ai-status-panel settings-section-status ai-status-muted"
+                    style="display: none; margin-top: var(--space-3)"
+                    aria-live="polite"
+                  ></div>
+                </div>
+              </section>
+
+              <section class="card" id="scheduler-jobs">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Scheduled jobs</h2>
+                    <p class="card-subtitle">Cron registry and last run status from <code>CronExecution</code>.</p>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" id="reload-cron" type="button">Refresh</button>
+                </div>
+                <div class="settings-scheduler-wrap">
+                  <table class="settings-scheduler-table" id="scheduler-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Job</th>
+                        <th scope="col">Schedule</th>
+                        <th scope="col">Last run</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="scheduler-tbody">
+                      <tr><td colspan="5" class="settings-scheduler-empty">Loading…</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="form-field-help" style="margin-top: var(--space-3)">
+                  PIE version: <strong>PIE V7</strong>
+                </p>
+              </section>
+
+              <section class="card" id="library-price-history">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Instrument library prices</h2>
+                    <p class="card-subtitle">
+                      Import ~2 years of Yahoo daily prices for all library ETFs, then compute returns and metrics immediately.
+                    </p>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="import-library-history-btn">
+                  Import price history
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" id="force-price-refresh-btn" style="margin-left: var(--space-2)">
+                  Force price refresh now
+                </button>
+                <div
+                  id="st_library_history"
+                  class="ai-status-panel settings-section-status ai-status-muted"
+                  style="display: none; margin-top: var(--space-3)"
+                  aria-live="polite"
+                ></div>
+              </section>
+
+              <section class="card" id="india-data-refresh">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">India reference data</h2>
+                    <p class="card-subtitle">Manual refresh for RBI and NRE FD rate health checks.</p>
+                  </div>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: var(--space-2)">
+                  <button type="button" class="btn btn-secondary btn-sm" id="refresh-rbi-rate" data-india-refresh="/api/india/rates/refresh">
+                    Refresh RBI rate
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="refresh-nre-fd" data-india-refresh="/api/india/nre-rates/refresh">
+                    Refresh NRE FD rates
+                  </button>
+                </div>
+                <div id="st_india_refresh" class="ai-status-panel settings-section-status ai-status-muted" style="display: none; margin-top: var(--space-3)" aria-live="polite"></div>
+              </section>
+
+              <section class="card" id="health">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">System health</h2>
+                    <p class="card-subtitle">
+                      <span id="h-passing">—</span> of <span id="h-total">—</span> checks · trust
+                      <span id="h-trust">—</span>
+                    </p>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" id="reload-health" type="button">Re-check</button>
+                </div>
+                <div
+                  id="health-recheck-wrap"
+                  class="health-recheck-wrap"
+                  style="display: none"
+                  aria-hidden="true"
+                >
+                  <div id="health-recheck-label" class="health-recheck-label" aria-live="polite"></div>
+                  <div class="health-recheck-track" role="progressbar" aria-valuemin="0" aria-valuemax="1">
+                    <div id="health-recheck-indeterminate" class="health-recheck-bar"></div>
+                  </div>
+                </div>
+                <div id="st_health" class="ai-status-panel settings-section-status ai-status-muted" style="display: none; margin-top: var(--space-4)" aria-live="polite"></div>
+                <div id="health-grid" class="health-checks-grid"></div>
+              </section>
+
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="/scripts/sidebar.js"></script>
+    <script src="/scripts/shell.js"></script>
+    <script src="/scripts/pieUi.js"></script>
+    <script src="/scripts/settings.js"></script>
+  </body>
+</html>

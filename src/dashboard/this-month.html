@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" class="preload">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PIE — This Month</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles/index.css" />
+    <link rel="stylesheet" href="/styles/this-month.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+      <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              class="topbar-menu-trigger"
+              aria-label="Open menu"
+              id="menu-toggle"
+              type="button"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M2 4 H14 M2 8 H14 M2 12 H14" />
+              </svg>
+            </button>
+            <h1 class="topbar-page-title">This Month</h1>
+          </div>
+          <div class="topbar-actions">
+            <span id="page-health-dot"></span>
+            <button
+              class="btn btn-ghost btn-sm"
+              id="refresh-btn"
+              aria-label="Refresh"
+              type="button"
+            >
+              Refresh
+            </button>
+            <button class="btn btn-ghost btn-sm" id="btn-delete-plan-top" type="button" hidden>
+              Delete plan
+            </button>
+            <button class="btn btn-primary btn-sm" id="generate-btn" type="button">
+              Generate plan
+            </button>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="card" id="monthly-pools-card" style="margin-bottom: var(--space-5);" hidden>
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="monthly-pools-title">Your money</h2>
+                <p class="card-subtitle" id="monthly-pools-subtitle">—</p>
+              </div>
+              <a href="/deployment" class="btn btn-ghost btn-sm" id="deploy-wealth-link">Deploy details</a>
+            </div>
+            <div id="monthly-pools-grid" class="wealth-money-grid" aria-label="Four money pools"></div>
+            <p id="monthly-wealth-stats" class="wealth-xray-insight" style="margin: var(--space-4) var(--space-5) 0;"></p>
+          </section>
+
+          <section class="card tm-inaction-card" id="inaction-cost-card" hidden aria-label="Cost of waiting"></section>
+          <section class="card tm-pension-card" id="pension-context-card" hidden aria-label="Pension"></section>
+
+          <div id="this-month-xray-banner" class="overview-xray-banner" hidden></div>
+          <div id="system-health-banner" class="tm-system-health-banner" hidden aria-live="polite"></div>
+
+          <p id="deployment-unavailable-note" class="wealth-xray-insight wealth-xray-insight--critical" hidden></p>
+
+          <div id="action-checklist-slot"></div>
+
+          <section class="card" id="summary-card" style="margin-bottom: var(--space-5);">
+            <div class="empty-state">
+              <div class="empty-state-message">Loading…</div>
+            </div>
+          </section>
+
+          <details class="tm-plan-details" id="combined-impact-details" hidden>
+            <summary>Impact of doing all of the above</summary>
+            <div class="tm-plan-details-body" id="combined-impact-body"></div>
+          </details>
+
+          <details class="tm-plan-details" id="plan-details-section" hidden>
+            <summary>Plan details</summary>
+            <div class="tm-plan-details-body" id="plan-details-body"></div>
+          </details>
+
+          <div id="prior-month-slot"></div>
+
+          <!-- Legacy slots kept for JS compatibility; hidden from layout -->
+          <div id="action-panel-slot" hidden aria-hidden="true"></div>
+          <div id="dca-deployment-card" hidden aria-hidden="true"></div>
+          <div id="india-monthly-card" hidden aria-hidden="true"></div>
+          <div id="wisdom-strip-slot" hidden aria-hidden="true"></div>
+          <div id="trust-panel-slot" hidden aria-hidden="true"></div>
+          <div id="situation-alerts-slot" hidden aria-hidden="true"></div>
+          <div id="salary-plan-label" hidden aria-hidden="true"></div>
+          <div id="rows-container" hidden aria-hidden="true"></div>
+          <div id="macro-context-slot" hidden aria-hidden="true"></div>
+          <div id="plan-meta-footer-slot" hidden aria-hidden="true"></div>
+          <section id="combined-impact-card" hidden aria-hidden="true"></section>
+        </div>
+      </main>
+    </div>
+
+    <script src="/scripts/intelligenceUi.js"></script>
+    <script src="/scripts/sidebar.js"></script>
+    <script src="/scripts/shell.js"></script>
+    <script src="/scripts/pageHealth.js"></script>
+    <script src="/scripts/this-month.js"></script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "InstrumentLibrary" ADD COLUMN IF NOT EXISTS "availableInDegiro" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "InstrumentLibrary" ADD COLUMN IF NOT EXISTS "availableInIBKR" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "InstrumentLibrary" ADD COLUMN IF NOT EXISTS "availableInHDFC" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "InstrumentLibrary" ADD COLUMN IF NOT EXISTS "availableInZerodha" BOOLEAN NOT NULL DEFAULT false;
